@@ -16,20 +16,22 @@ import {
   AlertTitle,
 } from "@chakra-ui/react";
 
-const baseURL = "https://main--hablms.netlify.app/api/v1/students/";
-const assignmentURL = "https://main--hablms.netlify.app/api/v1/assignments";
-const videosURL = "https://main--hablms.netlify.app/api/v1/resources";
-const tutorURL = "https://main--hablms.netlify.app/api/v1/tutor/";
-const unapprovedAssignmentsURL =
-  "https://main--hablms.netlify.app/api/v1/assignments/unapproved";
+const baseURL = "/api/v1/students/";
+const assignmentURL = "/api/v1/assignments";
+const videosURL = "/api/v1/resources";
+const tutorURL = "/api/v1/tutor/";
+const unapprovedAssignmentsURL = "/api/v1/assignments/unapproved";
 
 export const useStudent = (id: string) => {
+  const { token } = useAppSelector((state) => state.user.user);
+
   const dispatch = useAppDispatch();
   useEffect(() => {
     const getStudent = async () => {
       try {
         const { data } = await axios.get(baseURL + id, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
@@ -47,11 +49,14 @@ export const useStudent = (id: string) => {
 };
 export const useTutor = (id: string) => {
   const dispatch = useAppDispatch();
+  const { token } = useAppSelector((state) => state.user.user);
+
   useEffect(() => {
     const getStudent = async () => {
       try {
         const { data } = await axios.get(tutorURL + id, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
@@ -69,11 +74,14 @@ export const useTutor = (id: string) => {
 };
 //get assignments
 export const useAssignments = (id: string) => {
+  const { token } = useAppSelector((state) => state.user.user);
+
   useEffect(() => {
     const getStudent = async () => {
       try {
         const { data } = await axios.get(assignmentURL + id, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
@@ -92,11 +100,14 @@ export const useAssignments = (id: string) => {
 //get videos
 export const useVideos = () => {
   const dispatch = useAppDispatch();
+  const { token } = useAppSelector((state) => state.user.user);
+
   useEffect(() => {
     const getStudent = async () => {
       try {
         const { data } = await axios.get(videosURL, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
@@ -117,19 +128,20 @@ export const useVideos = () => {
 //get students assignments
 export const useStudentAssignments = (id: string) => {
   const dispatch = useAppDispatch();
+  const { token } = useAppSelector((state) => state.user.user);
+  console.log(token);
+
   useEffect(() => {
     const getAssignments = async () => {
       try {
-        const { data } = await axios.get(
-          `http://localhost:5002/api/v1/assignments/${id} `,
-          {
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json;charset=UTF-8",
-            },
-            withCredentials: true,
-          }
-        );
+        const { data } = await axios.get(`/api/v1/assignments/${id} `, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "Content-Type": "application/json;charset=UTF-8",
+          },
+          withCredentials: true,
+        });
         dispatch(addStudentAssignments(data.assignment));
         console.log(data);
         return data;
@@ -144,13 +156,16 @@ export const useStudentAssignments = (id: string) => {
 //get students assignment details
 export const useAssignmentDetails = (id: string | undefined) => {
   const dispatch = useAppDispatch();
+  const { token } = useAppSelector((state) => state.user.user);
+
   useEffect(() => {
     const getAssignments = async () => {
       try {
         const { data } = await axios.get(
-          `http://localhost:5002/api/v1/assignments/single/${id} `,
+          `https://long-blue-goat-boot.cyclic.app/api/v1/assignments/single/${id} `,
           {
             headers: {
+              authorization: token,
               Accept: "application/json",
               "Content-Type": "application/json;charset=UTF-8",
             },
@@ -170,7 +185,7 @@ export const useAssignmentDetails = (id: string | undefined) => {
 export const signOutUser = async () => {
   try {
     await axios
-      .get("http://localhost:5002/api/v1/auth/signout", {
+      .get("https://long-blue-goat-boot.cyclic.app/api/v1/auth/signout", {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json;charset=UTF-8",
@@ -200,11 +215,14 @@ export const useCreateResouce = async (
 //get all unapproved Assignments
 export const useUnapprovedAssignments = async () => {
   const dispatch = useAppDispatch();
+  const { token } = useAppSelector((state) => state.user.user);
+
   useEffect(() => {
     const getAssignments = async () => {
       try {
         const { data } = await axios.get(unapprovedAssignmentsURL, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
@@ -224,12 +242,15 @@ export const useUnapprovedAssignments = async () => {
 
 //approveAssignment
 export const approveAssignment = async (update: any) => {
+  // const { token } = useAppSelector((state) => state.user.user);
+
   try {
     const { data } = await axios.put(
-      `http://localhost:5002/api/v1/assignments/${update._id}`,
+      `/api/v1/assignments/${update._id}`,
       update,
       {
         headers: {
+          //  Authorization: `Bearer ${token}`,
           Accept: "application/json",
           "Content-Type": "application/json;charset=UTF-8",
         },

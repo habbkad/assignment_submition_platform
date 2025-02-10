@@ -23,14 +23,21 @@ import {
   ButtonGroup,
 } from "@chakra-ui/react";
 import { PhoneIcon } from "@chakra-ui/icons";
-import { useAppDispatch } from "../../hooks/hook";
+import { useAppDispatch, useAppSelector } from "../../hooks/hook";
 import { addUser } from "../../Redux/UserSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 function Sign_up() {
-  const baseURL = "http://localhost:5002/api/v1/auth/signup";
-  const userBaseURL = "http://localhost:5002/api/v1/students";
+  const { token } = useAppSelector((state) => state.user.user);
+  const location = useLocation();
+  const { state } = location;
+  console.log(state);
+
+  //console.log(token);
+
+  const baseURL = "/api/v1/auth/signup";
+  const userBaseURL = "/api/v1/students/";
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -45,7 +52,7 @@ function Sign_up() {
   const [index, setIndex] = useState("");
   const [phone, setPhone] = useState("");
   const [gen, setGen] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(state.email);
   const [password, setPassword] = useState("");
   const [gender, setGender] = useState("");
   const [gardianEmail, setGardianEmail] = useState("");
@@ -57,52 +64,38 @@ function Sign_up() {
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     console.log("aaa");
+
     try {
-      const { data } = await axios.post(
-        baseURL,
+      await axios.post(
+        userBaseURL,
         {
-          email,
-          password,
+          firstName,
+          middleName,
+          lastName,
+          indexNumber: index,
+          gen,
+          gender,
+          dayOfBirth: dOB,
+          gardianEmail,
+          phone,
+          email: state.email,
+        },
+        {
           headers: {
+            authorization: `Bearer ${state.token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
-        },
-        { withCredentials: true }
+          withCredentials: true,
+        }
       );
-      console.log(data);
 
-      try {
-        const { data: user } = await axios.post(
-          userBaseURL,
-          {
-            firstName,
-            middleName,
-            lastName,
-            indexNumber: index,
-            gen,
-            gender,
-            dayOfBirth: dOB,
-            gardianEmail,
-            phone,
-            email,
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json;charset=UTF-8",
-            },
-          },
-          { withCredentials: true }
-        );
-        setTimeout(() => {
-          setLoading(false);
-          dispatch(addUser(data));
-        }, 2000);
-        console.log(user);
-      } catch (error) {
-        console.log(error);
-      }
-    } catch (err) {
-      console.log(err);
+      setLoading(false);
+      navigate("/");
+
+      dispatch(addUser(state));
+    } catch (error) {
+      console.log(error);
     }
   };
 

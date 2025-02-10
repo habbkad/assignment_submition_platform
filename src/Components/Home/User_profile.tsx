@@ -6,7 +6,6 @@ type Props = {};
 
 function User_profile({}: Props) {
   const { student }: any = useAppSelector((state) => state.student);
-  console.log(student);
 
   return (
     <div>

@@ -5,6 +5,7 @@ interface Props {}
 
 const User_details = (props: Props) => {
   const { student }: any = useAppSelector((state) => state.student);
+  let dOB = new Date(student.dayOfBirth);
 
   return (
     <Box>
@@ -35,19 +36,19 @@ const User_details = (props: Props) => {
         </Flex>
         <Flex mt={[6]} justify={["space-between"]}>
           <Text w={["30%"]}>Birthday</Text>
-          <Text>{student.email}</Text>
+          <Text>{dOB.toLocaleDateString("en-US")}</Text>
         </Flex>
         <Flex mt={[6]} justify={["space-between"]}>
           <Text w={["30%"]}>Gender</Text>
-          <Text>{student.email}</Text>
+          <Text>{student.gender}</Text>
         </Flex>
         <Flex mt={[6]} justify={["space-between"]}>
-          <Text w={["30%"]}>Gender Email</Text>
-          <Text>{student.email}</Text>
+          <Text w={["30%"]}>Gardian Email</Text>
+          <Text>{student.gardianEmail}</Text>
         </Flex>
         <Flex mt={[6]} justify={["space-between"]}>
           <Text w={["30%"]}>Year</Text>
-          <Text>{student.email}</Text>
+          <Text>{1}</Text>
         </Flex>
       </Box>
     </Box>

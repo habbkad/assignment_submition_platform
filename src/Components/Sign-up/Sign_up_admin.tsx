@@ -22,7 +22,7 @@ import Sign_up from "./Sign_up";
 interface Props {}
 
 const Sign_up_admin = (props: Props) => {
-  const baseURL = "http://localhost:5002/api/v1/auth/signup";
+  const baseURL = "/api/v1/auth/signup";
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();

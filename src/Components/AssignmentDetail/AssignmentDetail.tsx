@@ -42,7 +42,7 @@ const AssignmentDetail = (props: Props) => {
           </Box>
           <Box w={["100%", "50%"]} justifyContent={"center"}>
             <Image
-              src={`http://localhost:5002/uploads/${assignmentDetails.pdfUrl}`}
+              src={`http://localhost:5002/assignments/uploads/${assignmentDetails.pdfUrl}`}
               objectFit="cover"
               boxSize="500px"
               alt="Dan Abramov"

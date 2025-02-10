@@ -21,7 +21,7 @@ const AssignmentDetail = (props: Props) => {
   const { tutor } = useAppSelector((state) => state.student);
   const [comment, setComment] = useState({});
   const [message, setMessage] = useState("");
-  console.log(tutor);
+  //console.log(tutor);
 
   let { id } = useParams();
   useAssignmentDetails(id);
@@ -60,61 +60,49 @@ const AssignmentDetail = (props: Props) => {
               <Text>Git link : </Text>
               <Link>{assignmentDetails.github_link}</Link>
             </Flex>
-            <Box mt={[20]}>
-              <Button
-                variant="solid"
-                colorScheme="green"
-                width={["100%", "70%"]}
-                onClick={() => {
-                  handleApproval();
+            <Box mt={["5%"]}>
+              <Text fontSize={[30]}>FeedBack</Text>{" "}
+              <Textarea
+                mt={5}
+                placeholder="medium size"
+                size="resize"
+                onChange={(e) => {
+                  setMessage(e.target.value);
                 }}
-              >
-                Approve
-              </Button>
-              <Button
-                variant="solid"
-                colorScheme="red"
-                width={["100%", "70%"]}
-                mt={[5]}
-                mb={[5, 0]}
-              >
-                Reject
-              </Button>
+                w={["60%"]}
+              />
             </Box>
           </Box>
           <Box w={["100%", "50%"]} justifyContent={"center"}>
             <Image
-              src={`http://localhost:5002/uploads/${assignmentDetails.pdfUrl}`}
+              src={`http://localhost:5002/assignments/uploads/${assignmentDetails.pdfUrl}`}
               objectFit="cover"
               boxSize="500px"
               alt="Dan Abramov"
             />
           </Box>
         </Flex>
+        <Flex mt={[20]} flexDir={["column", "row"]} w={["80%", "100%"]}>
+          <Button
+            variant="solid"
+            colorScheme="green"
+            width={["100%", "50%"]}
+            onClick={() => {
+              handleApproval();
+            }}
+          >
+            Approve
+          </Button>
+          <Button
+            variant="solid"
+            colorScheme="red"
+            width={["100%", "50%"]}
+            mb={[5, 0]}
+          >
+            Reject
+          </Button>
+        </Flex>
       </Box>{" "}
-      <Box mt={["5%"]}>
-        <Text fontSize={[30]}>FeedBack</Text>
-        <Textarea
-          placeholder="medium size"
-          size="resize"
-          onChange={(e) => {
-            setMessage(e.target.value);
-          }}
-          w={["60%"]}
-        />
-        <Button
-          variant="solid"
-          colorScheme="green"
-          onClick={() => {
-            setComment({
-              tutor: `${tutor.firstName} ${tutor.lastName}`,
-              comment: message,
-            });
-          }}
-        >
-          Done
-        </Button>
-      </Box>
     </div>
   );
 };

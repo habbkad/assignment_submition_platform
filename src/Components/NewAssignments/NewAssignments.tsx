@@ -21,12 +21,7 @@ type Props = {};
 
 const NewAssignments = (props: Props) => {
   let data = useAppSelector((state) => state.assignments.unapprovedAssignments);
-  console.log(useAppSelector((state) => state.assignments));
-
-  console.log(data);
-  if (!data) {
-    data = [];
-  }
+  // console.log(useAppSelector((state) => state.assignments));
 
   return (
     <Box>
@@ -35,6 +30,7 @@ const NewAssignments = (props: Props) => {
         <TableContainer>
           <Table variant="striped" colorScheme="teal">
             <TableCaption>Imperial to metric conversion factors</TableCaption>
+
             <Thead>
               <Tr>
                 <Th>Gen</Th>
@@ -43,12 +39,15 @@ const NewAssignments = (props: Props) => {
                 <Th>Options</Th>
               </Tr>
             </Thead>
-
-            <Tbody>
-              {data.map((item) => {
-                return <AssignmentItem item={item} />;
-              })}
-            </Tbody>
+            {data ? (
+              <Tbody>
+                {data.map((item) => {
+                  return <AssignmentItem item={item} />;
+                })}
+              </Tbody>
+            ) : (
+              <Tbody></Tbody>
+            )}
           </Table>
         </TableContainer>
       </Box>

@@ -22,7 +22,7 @@ import { useNavigate } from "react-router-dom";
 interface Props {}
 
 const LogIn = (props: Props) => {
-  const baseURL = "https://main--hablms.netlify.app/api/v1/auth/login";
+  const baseURL = "/api/v1/auth/login";
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -49,9 +49,11 @@ const LogIn = (props: Props) => {
         },
         { withCredentials: true }
       );
+      console.log(data);
 
       setTimeout(() => {
         setLoading(false);
+
         dispatch(addUser(data));
       }, 2000);
     } catch (err) {
@@ -62,7 +64,6 @@ const LogIn = (props: Props) => {
     <div>
       {loading ? (
         <Center height={["100vh"]}>
-          {" "}
           <Spinner
             thickness="4px"
             speed="0.65s"

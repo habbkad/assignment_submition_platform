@@ -12,6 +12,7 @@ import { ReactNode } from "react";
 import { BsPerson } from "react-icons/bs";
 import { FiServer } from "react-icons/fi";
 import { GoLocation } from "react-icons/go";
+import { useAppSelector } from "../../hooks/hook";
 
 interface StatsCardProps {
   title: string;
@@ -19,6 +20,8 @@ interface StatsCardProps {
   icon: ReactNode;
 }
 function StatsCard(props: StatsCardProps) {
+    const { student }: any = useAppSelector((state) => state.student);
+
   const { title, stat, icon } = props;
   return (
     <Stat

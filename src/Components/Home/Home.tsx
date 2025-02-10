@@ -10,9 +10,9 @@ interface Props {}
 
 const Home = (props: Props) => {
   const { user }: any = useAppSelector((state) => state.user);
+  console.log(user.token);
 
   useStudent(user.id);
-  console.log(user);
 
   return (
     <Box px={"5%"}>

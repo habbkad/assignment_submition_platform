@@ -29,8 +29,11 @@ type Props = {};
 
 function Submit({}: Props) {
   const { student } = useAppSelector((state) => state.student);
-  console.log(student);
-  const baseURL = "http://localhost:5002/api/v1/assignments/";
+  const { token } = useAppSelector((state) => state.user.user);
+
+  console.log(token);
+
+  const baseURL = "https://long-blue-goat-boot.cyclic.app/api/v1/assignments/";
 
   const OverlayOne = () => (
     <ModalOverlay
@@ -98,10 +101,10 @@ function Submit({}: Props) {
     const formData = new FormData();
     formData.append("file", imageFile);
 
-    console.log("aaa");
+    // console.log("aaa");
     try {
       const { data: assignment } = await axios.post(
-        baseURL + student._id,
+        `api/v1/assignments/${student._id}`,
         {
           title,
           indexNumber,
@@ -113,16 +116,19 @@ function Submit({}: Props) {
           topic,
           pdfUrl: "xxxxxxx",
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json;charset=UTF-8",
           },
         },
         { withCredentials: true }
       );
+      // console.log("sent");
+
       if (assignment.newAssignment) {
         try {
           const data = await axios.put(
-            baseURL + student._id + "/" + assignment.newAssignment._id,
+            student._id + "/" + assignment.newAssignment._id,
             formData,
             {
               headers: {

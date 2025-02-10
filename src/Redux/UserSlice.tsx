@@ -4,7 +4,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Define the initial state using that type
 const initialState = {
-  user: { id: "", role: "" },
+  user: { id: "", role: "", token: "" },
 };
 
 export const UserSlice = createSlice({

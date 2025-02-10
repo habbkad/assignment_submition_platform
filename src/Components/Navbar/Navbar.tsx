@@ -48,14 +48,14 @@ interface LinkItemProps {
 }
 const LinkItems: Array<LinkItemProps> = [
   { name: "Home", icon: FiHome, location: "/" },
-  { name: "Video resources", icon: FiTrendingUp, location: "resources" },
+  { name: "Courses", icon: FiTrendingUp, location: "resources" },
   { name: "Assignments", icon: FiTrendingUp, location: "/assignments" },
   {
-    name: "Submit assgnments",
+    name: "Schedule",
     icon: FiCompass,
     location: "/submit-assignment",
   },
-  { name: "Contact fellow", icon: FiStar, location: "/" },
+  { name: "Messages", icon: FiStar, location: "/" },
   { name: "Profile ", icon: FiSettings, location: "/" },
 ];
 
