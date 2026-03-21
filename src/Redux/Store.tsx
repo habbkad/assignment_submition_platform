@@ -3,23 +3,14 @@ import userReducer from "./UserSlice";
 import studentReducer from "./StudentSlice";
 import assignmentsSlice from "./AssignmentsSlice";
 import ResourcesSlice from "./ResourcesSlice";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  persistStore,
-  persistReducer,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from "redux-persist";
-// ...
+import aiReducer from "./AiSlice";
+import storage from "redux-persist/lib/storage";
+import { persistStore, persistReducer } from "redux-persist";
 
 const persistConfig = {
   key: "root",
   version: 1,
-  storage: AsyncStorage,
+  storage,
 };
 
 const rootReducer = combineReducers({
@@ -27,6 +18,7 @@ const rootReducer = combineReducers({
   student: studentReducer,
   assignments: assignmentsSlice,
   resources: ResourcesSlice,
+  ai: aiReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

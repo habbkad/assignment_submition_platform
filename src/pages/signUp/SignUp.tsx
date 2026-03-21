@@ -1,9 +1,9 @@
 import React from "react";
 import "./SignUp.css";
-import Sign_up from "../../Components/Sign-up/Sign_up";
+import SignUpForm from "../../Components/Sign-up/Sign_up";
 
 function SignUp() {
-  return <Sign_up />;
+  return <SignUpForm />;
 }
 
 export default SignUp;

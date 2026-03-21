@@ -1,33 +1,55 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
 
-// Define the initial state using that type
 const initialState = {
   student: {
-    firstName: "",
-    middleName: "",
-    lastName: "",
-    indexNumber: 0,
-    phone: 0,
-    assignments: [],
-    email: "",
-    gen: "",
-    _id: "",
+    firstName: "Ava",
+    middleName: "M.",
+    lastName: "Mensah",
+    indexNumber: 230184,
+    phone: "+49 151 5555 0101",
+    assignments: [
+      {
+        _id: "demo-a1",
+        topic: "Html & Css",
+        approved: true,
+        week: "1",
+        github_link: "https://github.com/demo/student-html",
+        demo_link: "https://student-html-demo.vercel.app",
+      },
+      {
+        _id: "demo-a2",
+        topic: "Responsive (Bootstrap)",
+        approved: false,
+        week: "3",
+        github_link: "https://github.com/demo/student-responsive",
+        demo_link: "",
+      },
+    ],
+    courses: ["frontend-foundations", "responsive-ui-systems"],
+    email: "ava.demo@studenthub.dev",
+    gen: "2026",
+    gender: "Female",
+    gardianEmail: "guardian.demo@studenthub.dev",
+    profileUrl: "",
+    _id: "demo-student",
+    dayOfBirth: "2004-08-11",
   },
   tutor: {
-    firstName: "",
+    firstName: "Noah",
     middleName: "",
-    lastName: "",
-    staffId: 0,
-    phone: 0,
-    email: "",
+    lastName: "Addison",
+    staffId: 8042,
+    phone: "+49 151 5555 0202",
+    email: "noah.demo@tutorhub.dev",
     gen: "",
-    _id: "",
+    gender: "Male",
+    profileUrl: "",
+    _id: "demo-tutor",
   },
 };
 
 export const StudentSlice = createSlice({
   name: "Student",
-  // `createSlice` will infer the state type from the `initialState` argument
   initialState,
   reducers: {
     addStudent: (state, action) => {
@@ -36,11 +58,12 @@ export const StudentSlice = createSlice({
     addTutor: (state, action) => {
       state.tutor = action.payload;
     },
+    setStudentCourses: (state, action) => {
+      state.student.courses = action.payload;
+    },
   },
 });
 
-export const { addStudent, addTutor } = StudentSlice.actions;
-
-// Other code such as selectors can use the imported `RootState` type
+export const { addStudent, addTutor, setStudentCourses } = StudentSlice.actions;
 
 export default StudentSlice.reducer;

@@ -1,134 +1,156 @@
 import React, { useState } from "react";
 import {
-  FormControl,
-  FormLabel,
-  Input,
-  FormHelperText,
-  Button,
-  ButtonGroup,
-  InputRightElement,
-  InputGroup,
   Box,
+  Button,
   Center,
-  Image,
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  Heading,
+  Input,
+  InputGroup,
+  InputRightElement,
+  Spinner,
   Text,
+  useColorModeValue,
+  useToast,
 } from "@chakra-ui/react";
-import axios from "axios";
-import { useAppDispatch } from "../../hooks/hook";
-import { addUser } from "../../Redux/UserSlice";
 import { useNavigate } from "react-router-dom";
-import Sign_up from "./Sign_up";
+import { motion } from "framer-motion";
+import api from "../../services/api";
 
-interface Props {}
-
-const Sign_up_admin = (props: Props) => {
-  const baseURL = "/api/v1/auth/signup";
-
-  const dispatch = useAppDispatch();
+const SignUpAdmin = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = React.useState(false);
-  const [show, setShow] = React.useState(false);
-  const handleClick = () => setShow(!show);
-
+  const toast = useToast();
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = async (e: React.SyntheticEvent) => {
+  const bg = useColorModeValue("gray.50", "gray.900");
+  const cardBg = useColorModeValue("rgba(255, 255, 255, 0.9)", "rgba(15, 23, 42, 0.88)");
+  const borderColor = useColorModeValue("gray.200", "whiteAlpha.200");
+  const inputBg = useColorModeValue("white", "gray.800");
+  const headerColor = useColorModeValue("gray.900", "white");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    try {
-      const { data } = await axios.post(
-        baseURL,
-        {
-          email,
-          password,
-          role: "tutor",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-        },
-        { withCredentials: true }
-      );
 
-      setTimeout(() => {
-        setLoading(false);
-        console.log(data);
-      }, 2000);
-    } catch (err) {
-      console.log(err);
+    try {
+      await api.post("/api/v1/auth/signup", {
+        email,
+        password,
+        role: "tutor",
+      });
+
+      toast({
+        title: "Tutor account created",
+        description: "The tutor can now sign in and manage topic modules.",
+        status: "success",
+      });
+      navigate("/login");
+    } catch (error) {
+      toast({
+        title: "Tutor signup failed",
+        description: "Check the email and try again.",
+        status: "error",
+      });
+    } finally {
+      setLoading(false);
     }
   };
+
   return (
-    <div>
+    <Box minH="100vh" bg={bg} py={12} px={4} display="flex" alignItems="center" justifyContent="center">
       {loading ? (
-        <Center height={["100vh"]}>
-          {" "}
-          <Image
-            src={require("../../images/loading.svg")}
-            objectFit={"contain"}
-          />
+        <Center flexDir="column">
+          <Spinner thickness="4px" speed="0.65s" emptyColor="gray.200" color="blue.500" size="xl" mb={4} />
+          <Text color="gray.500" fontWeight="medium">
+            Creating tutor account...
+          </Text>
         </Center>
       ) : (
-        <Box>
-          <Center height={["100vh"]}>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          style={{ width: "100%", maxWidth: "460px" }}
+        >
+          <Box
+            bg={cardBg}
+            p={{ base: 6, md: 8 }}
+            rounded="3xl"
+            shadow="2xl"
+            border="1px solid"
+            borderColor={borderColor}
+            backdropFilter="blur(14px)"
+          >
             <form onSubmit={handleSubmit}>
-              {" "}
-              <Box>
-                <Center>
-                  <Box>
-                    <Image />
-                    <Text fontSize={"3xl"}>SignUp Admin</Text>
-                  </Box>
-                </Center>
+              <Box textAlign="center" mb={8}>
+                <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="800" color={headerColor}>
+                  Create tutor credentials
+                </Heading>
+                <Text mt={2} color="gray.500">
+                  Add a tutor account for publishing topic modules and reviewing assignments.
+                </Text>
               </Box>
-              <FormControl marginTop={10}>
+
+              <FormControl mb={5} isRequired>
                 <FormLabel>Email address</FormLabel>
                 <Input
                   type="email"
-                  placeholder="medium size"
-                  size="md"
-                  width={[250]}
-                  variant="filled"
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                  }}
+                  size="lg"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  bg={inputBg}
+                  placeholder="tutor@example.com"
                 />
-                <FormHelperText>We'll never share your email.</FormHelperText>
+                <FormHelperText>We will use this address for tutor access.</FormHelperText>
               </FormControl>
-              <InputGroup size="md" width={[250]} marginTop={10}>
-                <Input
-                  pr="4.5rem"
-                  type={show ? "text" : "password"}
-                  placeholder="Enter password"
-                  variant="filled"
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                  }}
-                />
-                <InputRightElement width="4.5rem">
-                  <Button h="1.75rem" size="sm" onClick={handleClick}>
-                    {show ? "Hide" : "Show"}
-                  </Button>
-                </InputRightElement>
-              </InputGroup>
-              <ButtonGroup variant="outline" spacing="6" marginTop={10}>
-                <Button
-                  colorScheme="blue"
-                  color={"white"}
-                  width={[250]}
-                  type="submit"
-                  backgroundColor={"blue.400"}
+
+              <FormControl mb={8} isRequired>
+                <FormLabel>Password</FormLabel>
+                <InputGroup size="lg">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    bg={inputBg}
+                    pr="5rem"
+                    placeholder="Create a password"
+                  />
+                  <InputRightElement width="5rem">
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setShowPassword((value) => !value)}>
+                      {showPassword ? "Hide" : "Show"}
+                    </Button>
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
+
+              <Button type="submit" w="full" size="lg" bg="brand.600" color="white" _hover={{ bg: "brand.700" }}>
+                Create tutor account
+              </Button>
+
+              <Text mt={6} color="gray.500" textAlign="center" fontSize="sm">
+                Back to{" "}
+                <Text
+                  as="span"
+                  color="blue.500"
+                  fontWeight="600"
+                  cursor="pointer"
+                  _hover={{ textDecoration: "underline" }}
+                  onClick={() => navigate("/login")}
                 >
-                  submit
-                </Button>
-              </ButtonGroup>
+                  login
+                </Text>
+              </Text>
             </form>
-          </Center>
-        </Box>
+          </Box>
+        </motion.div>
       )}
-    </div>
+    </Box>
   );
 };
 
-export default Sign_up_admin;
+export default SignUpAdmin;

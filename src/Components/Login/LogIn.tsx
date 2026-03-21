@@ -3,21 +3,23 @@ import {
   FormControl,
   FormLabel,
   Input,
-  FormHelperText,
   Button,
-  ButtonGroup,
   InputRightElement,
   InputGroup,
   Box,
+  Flex,
   Center,
-  Image,
   Text,
   Spinner,
+  useToast,
+  useColorModeValue,
+  Heading,
 } from "@chakra-ui/react";
-import axios from "axios";
 import { useAppDispatch } from "../../hooks/hook";
 import { addUser } from "../../Redux/UserSlice";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import api from "../../services/api";
 
 interface Props {}
 
@@ -26,6 +28,7 @@ const LogIn = (props: Props) => {
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const toast = useToast();
   const [loading, setLoading] = React.useState(false);
   const [show, setShow] = React.useState(false);
   const handleClick = () => setShow(!show);
@@ -33,116 +36,171 @@ const LogIn = (props: Props) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const bg = useColorModeValue("gray.50", "gray.900");
+  const cardBg = useColorModeValue(
+    "rgba(255, 255, 255, 0.85)",
+    "rgba(26, 32, 44, 0.85)",
+  );
+  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const inputBg = useColorModeValue("white", "gray.800");
+  const headerColor = useColorModeValue("gray.800", "white");
+
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await axios.post(
+      const { data } = await api.post(
         baseURL,
         {
           email,
           password,
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
         },
-        { withCredentials: true }
       );
-      console.log(data);
 
-      setTimeout(() => {
-        setLoading(false);
-
-        dispatch(addUser(data));
-      }, 2000);
+      window.localStorage.removeItem("demo_role");
+      dispatch(addUser(data));
+      setLoading(false);
+      navigate("/");
     } catch (err) {
       console.log(err);
+      setLoading(false);
+      toast({
+        title: "Login failed",
+        description: "Check your email and password and try again.",
+        status: "error",
+      });
     }
   };
+
   return (
-    <div>
+    <Box
+      minH="100vh"
+      bg={bg}
+      py={12}
+      px={4}
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+    >
       {loading ? (
-        <Center height={["100vh"]}>
+        <Center flexDir="column">
           <Spinner
             thickness="4px"
             speed="0.65s"
             emptyColor="gray.200"
             color="blue.500"
             size="xl"
+            mb={4}
           />
+          <Text color="gray.500" fontWeight="medium">
+            Authenticating...
+          </Text>
         </Center>
       ) : (
-        <Box>
-          <Center height={["100vh"]}>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          style={{ width: "100%", maxWidth: "450px" }}
+        >
+          <Box
+            bg={cardBg}
+            p={8}
+            rounded="2xl"
+            shadow="2xl"
+            border="1px solid"
+            borderColor={borderColor}
+            backdropFilter="blur(12px)"
+          >
             <form onSubmit={handleSubmit}>
-              {" "}
-              <Box>
-                <Center>
-                  <Box>
-                    <Image />
-                    <Text fontSize={"3xl"}>LogIn</Text>
-                  </Box>
-                </Center>
-              </Box>
-              <FormControl marginTop={10}>
-                <FormLabel>Email address</FormLabel>
-                <Input
-                  type="email"
-                  placeholder="medium size"
-                  size="md"
-                  width={[250]}
-                  variant="filled"
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                  }}
-                />
-                <FormHelperText>We'll never share your email.</FormHelperText>
-              </FormControl>
-              <InputGroup size="md" width={[250]} marginTop={10}>
-                <Input
-                  pr="4.5rem"
-                  type={show ? "text" : "password"}
-                  placeholder="Enter password"
-                  variant="filled"
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                  }}
-                />
-                <InputRightElement width="4.5rem">
-                  <Button h="1.75rem" size="sm" onClick={handleClick}>
-                    {show ? "Hide" : "Show"}
-                  </Button>
-                </InputRightElement>
-              </InputGroup>
-              <ButtonGroup variant="outline" spacing="6" marginTop={10}>
-                <Button
-                  colorScheme="blue"
-                  color={"white"}
-                  width={[250]}
-                  type="submit"
-                  backgroundColor={"blue.400"}
-                >
-                  submit
-                </Button>
-              </ButtonGroup>
-              <Box>
-                <Text
-                  alignSelf={"flex-end"}
-                  color={"blue.500"}
-                  fontSize={12}
-                  onClick={() => {
-                    navigate("/signup");
-                  }}
-                >
-                  Signup...
+              <Box textAlign="center" mb={8}>
+                <Heading fontSize="3xl" fontWeight="bold" color={headerColor}>
+                  Welcome Back
+                </Heading>
+                <Text mt={2} color="gray.500">
+                  Sign in to your account
                 </Text>
               </Box>
+
+              <FormControl mt={6}>
+                <FormLabel fontWeight="medium">Email address</FormLabel>
+                <Input
+                  type="email"
+                  placeholder="Enter your email"
+                  size="lg"
+                  variant="filled"
+                  rounded="lg"
+                  _focus={{ borderColor: "blue.500", bg: inputBg }}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </FormControl>
+
+              <FormControl mt={6}>
+                <FormLabel fontWeight="medium">Password</FormLabel>
+                <InputGroup size="lg">
+                  <Input
+                    pr="4.5rem"
+                    type={show ? "text" : "password"}
+                    placeholder="Enter your password"
+                    variant="filled"
+                    rounded="lg"
+                    _focus={{ borderColor: "blue.500", bg: inputBg }}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <InputRightElement width="4.5rem">
+                    <Button
+                      type="button"
+                      h="1.75rem"
+                      size="sm"
+                      onClick={handleClick}
+                      variant="ghost"
+                      colorScheme="blue"
+                    >
+                      {show ? "Hide" : "Show"}
+                    </Button>
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
+
+              <Button
+                mt={10}
+                w="full"
+                size="lg"
+                colorScheme="blue"
+                type="submit"
+                rounded="lg"
+                boxShadow="0 4px 14px 0 rgba(49, 130, 206, 0.39)"
+                _hover={{
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 6px 20px 0 rgba(49, 130, 206, 0.39)",
+                }}
+                transition="all 0.2s"
+              >
+                Sign In
+              </Button>
+
+              <Flex mt={6} justify="center" align="center">
+                <Text color="gray.500" fontSize="sm">
+                  Don't have an account?{" "}
+                  <Text
+                    as="span"
+                    color="blue.500"
+                    fontWeight="semibold"
+                    cursor="pointer"
+                    _hover={{ textDecoration: "underline" }}
+                    onClick={() => navigate("/signup")}
+                  >
+                    Sign up
+                  </Text>
+                </Text>
+              </Flex>
             </form>
-          </Center>
-        </Box>
+          </Box>
+        </motion.div>
       )}
-    </div>
+    </Box>
   );
 };
 

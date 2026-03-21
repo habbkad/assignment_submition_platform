@@ -1,53 +1,69 @@
+import React from "react";
 import {
+  Badge,
   Box,
-  Button,
+  SimpleGrid,
+  Stat,
+  StatLabel,
+  StatNumber,
   Table,
-  TableCaption,
   TableContainer,
   Tbody,
-  Td,
-  Tfoot,
+  Text,
   Th,
   Thead,
   Tr,
 } from "@chakra-ui/react";
-import React from "react";
 import { useAppSelector } from "../../hooks/hook";
-import { type } from "os";
-import { log } from "console";
 import AssignmentItem from "./AssignmentItem";
 
-type Props = {};
-
-const NewAssignments = (props: Props) => {
-  let data = useAppSelector((state) => state.assignments.unapprovedAssignments);
-  // console.log(useAppSelector((state) => state.assignments));
+const NewAssignments = () => {
+  const data = useAppSelector((state) => state.assignments.unapprovedAssignments);
 
   return (
     <Box>
-      <Box></Box>
-      <Box>
-        <TableContainer>
-          <Table variant="striped" colorScheme="teal">
-            <TableCaption>Imperial to metric conversion factors</TableCaption>
+      <Badge colorScheme="orange" mb={3} px={3} py={1} rounded="full">
+        Review Queue
+      </Badge>
+      <Text fontSize={{ base: "2xl", md: "4xl" }} fontWeight="700">
+        Unapproved assignments
+      </Text>
+      <Text mt={2} color="gray.500" maxW="2xl">
+        Review the backlog with AI-assisted prioritization and open the items that still need a final tutor decision.
+      </Text>
 
-            <Thead>
+      <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mt={6} mb={6}>
+        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+          <StatLabel>Pending</StatLabel>
+          <StatNumber>{data.length}</StatNumber>
+        </Stat>
+        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+          <StatLabel>With repo links</StatLabel>
+          <StatNumber>{data.filter((item) => item.github_link).length}</StatNumber>
+        </Stat>
+        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+          <StatLabel>Missing demos</StatLabel>
+          <StatNumber>{data.filter((item) => !item.demo_link).length}</StatNumber>
+        </Stat>
+      </SimpleGrid>
+
+      <Box bg="white" rounded="3xl" shadow="xl" overflow="hidden">
+        <TableContainer>
+          <Table variant="simple">
+            <Thead bg="gray.50">
               <Tr>
+                <Th>Topic</Th>
                 <Th>Gen</Th>
-                <Th>Name</Th>
-                <Th>Date</Th>
-                <Th>Options</Th>
+                <Th>Submitted</Th>
+                <Th>Readiness</Th>
+                <Th>Action</Th>
               </Tr>
             </Thead>
-            {data ? (
-              <Tbody>
-                {data.map((item) => {
-                  return <AssignmentItem item={item} />;
-                })}
-              </Tbody>
-            ) : (
-              <Tbody></Tbody>
-            )}
+            <Tbody>
+              {data.map((item) => (
+                <AssignmentItem key={item._id} item={item} />
+              ))}
+            </Tbody>
           </Table>
         </TableContainer>
       </Box>

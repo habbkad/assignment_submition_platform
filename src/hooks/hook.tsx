@@ -1,268 +1,357 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect } from "react";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../Redux/Store";
 import { addStudent, addTutor } from "../Redux/StudentSlice";
-import { addResources } from "../Redux/ResourcesSlice";
+import { addResources, setSubscriptions } from "../Redux/ResourcesSlice";
 import {
   addStudentAssignments,
   addAssignmentDetails,
   addUnapprovedAssignment,
 } from "../Redux/AssignmentsSlice";
 import {
-  Alert,
-  AlertDescription,
-  AlertIcon,
-  AlertTitle,
-} from "@chakra-ui/react";
+  setFeedbackDraft,
+  setAssignmentCoach,
+  setPrecheckResult,
+  setResourceAnswer,
+} from "../Redux/AiSlice";
+import api, { buildAuthHeaders } from "../services/api";
 
-const baseURL = "/api/v1/students/";
+const studentURL = "/api/v1/students";
 const assignmentURL = "/api/v1/assignments";
 const videosURL = "/api/v1/resources";
-const tutorURL = "/api/v1/tutor/";
-const unapprovedAssignmentsURL = "/api/v1/assignments/unapproved";
+const coursesURL = "/api/v1/courses";
+const tutorURL = "/api/v1/tutor";
+const aiURL = "/api/v1/ai";
 
 export const useStudent = (id: string) => {
+  const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
 
-  const dispatch = useAppDispatch();
   useEffect(() => {
+    if (!id || !token) return;
+
     const getStudent = async () => {
       try {
-        const { data } = await axios.get(baseURL + id, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
+        const { data } = await api.get(`${studentURL}/${id}`, {
+          headers: buildAuthHeaders(token),
         });
         dispatch(addStudent(data.student));
-        //console.log(data);
-        return data;
       } catch (err) {
         console.log(err);
       }
     };
+
     getStudent();
-  }, []);
+  }, [dispatch, id, token]);
 };
+
 export const useTutor = (id: string) => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
 
   useEffect(() => {
-    const getStudent = async () => {
+    if (!id || !token) return;
+
+    const getTutor = async () => {
       try {
-        const { data } = await axios.get(tutorURL + id, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
+        const { data } = await api.get(`${tutorURL}/${id}`, {
+          headers: buildAuthHeaders(token),
         });
         dispatch(addTutor(data.tutor));
-        console.log(data);
-        return data;
       } catch (err) {
         console.log(err);
       }
     };
-    getStudent();
-  }, []);
-};
-//get assignments
-export const useAssignments = (id: string) => {
-  const { token } = useAppSelector((state) => state.user.user);
 
-  useEffect(() => {
-    const getStudent = async () => {
-      try {
-        const { data } = await axios.get(assignmentURL + id, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
-        });
-
-        return data;
-      } catch (err) {
-        console.log(err);
-      }
-    };
-    getStudent();
-  }, []);
+    getTutor();
+  }, [dispatch, id, token]);
 };
 
-//get videos
 export const useVideos = () => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
 
   useEffect(() => {
-    const getStudent = async () => {
-      try {
-        const { data } = await axios.get(videosURL, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
-        });
-        dispatch(addResources(data.resource));
-        console.log(data.resource);
+    if (!token) return;
 
-        return data.resources;
+    const getVideos = async () => {
+      try {
+        const data = await fetchCourses(token);
+        dispatch(addResources(data));
       } catch (err) {
         console.log(err);
       }
     };
-    getStudent();
-  }, []);
+
+    getVideos();
+  }, [dispatch, token]);
 };
 
-//get students assignments
+export const fetchCourses = async (token: string) => {
+  const { data } = await api.get(coursesURL, {
+    headers: buildAuthHeaders(token),
+  });
+
+  return data;
+};
+
 export const useStudentAssignments = (id: string) => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
-  console.log(token);
 
   useEffect(() => {
+    if (!id || !token) return;
+
     const getAssignments = async () => {
       try {
-        const { data } = await axios.get(`/api/v1/assignments/${id} `, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
+        const { data } = await api.get(`${assignmentURL}/${id}`, {
+          headers: buildAuthHeaders(token),
         });
         dispatch(addStudentAssignments(data.assignment));
-        console.log(data);
-        return data;
       } catch (err) {
         console.log(err);
       }
     };
+
     getAssignments();
-  }, []);
+  }, [dispatch, id, token]);
 };
 
-//get students assignment details
 export const useAssignmentDetails = (id: string | undefined) => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
 
   useEffect(() => {
-    const getAssignments = async () => {
+    if (!id || !token) return;
+
+    const getAssignment = async () => {
       try {
-        const { data } = await axios.get(
-          `https://long-blue-goat-boot.cyclic.app/api/v1/assignments/single/${id} `,
-          {
-            headers: {
-              authorization: token,
-              Accept: "application/json",
-              "Content-Type": "application/json;charset=UTF-8",
-            },
-            withCredentials: true,
-          }
-        );
+        const { data } = await api.get(`${assignmentURL}/single/${id}`, {
+          headers: buildAuthHeaders(token),
+        });
         dispatch(addAssignmentDetails(data.assignment));
-        return data;
       } catch (err) {
         console.log(err);
       }
     };
-    getAssignments();
-  }, []);
+
+    getAssignment();
+  }, [dispatch, id, token]);
 };
 
-export const signOutUser = async () => {
-  try {
-    await axios
-      .get("https://long-blue-goat-boot.cyclic.app/api/v1/auth/signout", {
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json;charset=UTF-8",
-        },
-        withCredentials: true,
-      })
-      .then(function (response) {
-        console.log(response);
-      })
-      .catch(function (error) {
-        console.log(error);
-      });
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-//create resouce
-export const useCreateResouce = async (
-  module: string,
-  title: string,
-  week: number,
-  resourceLink: string,
-  stack: string
-) => {};
-
-//get all unapproved Assignments
-export const useUnapprovedAssignments = async () => {
+export const useUnapprovedAssignments = () => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
 
   useEffect(() => {
+    if (!token) return;
+
     const getAssignments = async () => {
       try {
-        const { data } = await axios.get(unapprovedAssignmentsURL, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json;charset=UTF-8",
-          },
-          withCredentials: true,
+        const { data } = await api.get(`${assignmentURL}/unapproved`, {
+          headers: buildAuthHeaders(token),
         });
-        console.log(data);
-
         dispatch(addUnapprovedAssignment(data.unapproved));
-        return data;
       } catch (err) {
         console.log(err);
       }
     };
+
     getAssignments();
-  }, []);
+  }, [dispatch, token]);
 };
 
-//approveAssignment
-export const approveAssignment = async (update: any) => {
-  // const { token } = useAppSelector((state) => state.user.user);
-
+export const signOutUser = async () => {
   try {
-    const { data } = await axios.put(
-      `/api/v1/assignments/${update._id}`,
-      update,
-      {
-        headers: {
-          //  Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-          "Content-Type": "application/json;charset=UTF-8",
-        },
-        withCredentials: true,
-      }
-    );
-    return data;
+    await api.get("/api/v1/auth/signout");
   } catch (error) {
     console.log(error);
   }
 };
 
-// Use throughout your app instead of plain `useDispatch` and `useSelector`
+export const createResource = async (
+  payload: {
+    courseId?: string;
+    courseSlug?: string;
+    courseName?: string;
+    topicSlug?: string;
+    topicName?: string;
+    topicDescription?: string;
+    module: string;
+    title: string;
+    week: number;
+    resourceLink: string;
+    stack: string;
+    resource_text?: string;
+    accentColor?: string;
+  },
+  token: string
+) => {
+  const { data } = await api.post(videosURL, payload, {
+    headers: buildAuthHeaders(token),
+  });
+
+  return data;
+};
+
+export const createCourse = async (
+  payload: {
+    name: string;
+    slug?: string;
+    description: string;
+    category?: string;
+    stack?: string;
+    level?: string;
+    accentColor?: string;
+  },
+  token: string
+) => {
+  const { data } = await api.post(coursesURL, payload, {
+    headers: buildAuthHeaders(token),
+  });
+
+  return data.course;
+};
+
+export const createCourseModule = async (
+  courseId: string,
+  payload: {
+    module: string;
+    title: string;
+    week: number;
+    resourceLink: string;
+    resource_text?: string;
+    stack?: string;
+  },
+  token: string
+) => {
+  const { data } = await api.post(`${coursesURL}/${courseId}/modules`, payload, {
+    headers: buildAuthHeaders(token),
+  });
+
+  return data.module;
+};
+
+export const subscribeToTopic = async (
+  topicSlug: string,
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.post(
+    `${studentURL}/subscriptions`,
+    { topicSlug },
+    {
+      headers: buildAuthHeaders(token),
+    }
+  );
+
+  if (dispatch) {
+    dispatch(setSubscriptions(data.courses));
+  }
+
+  return data.courses;
+};
+
+export const unsubscribeFromTopic = async (
+  topicSlug: string,
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.delete(`${studentURL}/subscriptions`, {
+    headers: buildAuthHeaders(token),
+    data: { topicSlug },
+  });
+
+  if (dispatch) {
+    dispatch(setSubscriptions(data.courses));
+  }
+
+  return data.courses;
+};
+
+export const approveAssignment = async (update: any, token: string) => {
+  const { data } = await api.put(`${assignmentURL}/${update._id}`, update, {
+    headers: buildAuthHeaders(token),
+  });
+
+  return data;
+};
+
+export const requestAssignmentPrecheck = async (
+  payload: any,
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.post(`${aiURL}/assignments/precheck`, payload, {
+    headers: buildAuthHeaders(token),
+  });
+
+  if (dispatch) {
+    dispatch(setPrecheckResult(data.result));
+  }
+
+  return data.result;
+};
+
+export const requestAssignmentFeedbackDraft = async (
+  assignmentId: string,
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.post(
+    `${aiURL}/assignments/${assignmentId}/feedback-draft`,
+    {},
+    {
+      headers: buildAuthHeaders(token),
+    }
+  );
+
+  if (dispatch) {
+    dispatch(setFeedbackDraft(data.draft));
+  }
+
+  return data.draft;
+};
+
+export const askResourcesQuestion = async (
+  question: string,
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.post(
+    `${aiURL}/resources/ask`,
+    { question },
+    {
+      headers: buildAuthHeaders(token),
+    }
+  );
+
+  if (dispatch) {
+    dispatch(setResourceAnswer(data.result));
+  }
+
+  return data.result;
+};
+
+export const askAssignmentCoach = async (
+  payload: {
+    question: string;
+    topic: string;
+    week: string;
+  },
+  token: string,
+  dispatch?: AppDispatch
+) => {
+  const { data } = await api.post(`${aiURL}/assignments/coach`, payload, {
+    headers: buildAuthHeaders(token),
+  });
+
+  if (dispatch) {
+    dispatch(setAssignmentCoach(data.result));
+  }
+
+  return data.result;
+};
+
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

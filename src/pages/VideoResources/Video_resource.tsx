@@ -1,16 +1,16 @@
 import React from "react";
-import Video_resources from "../../Components/VideoResources/Video_resources";
+import VideoResources from "../../Components/VideoResources/Video_resources";
 import { useVideos } from "../../hooks/hook";
 
 interface Props {}
 
-const Video_resource = (props: Props) => {
+const VideoResource = (props: Props) => {
   useVideos();
   return (
     <div>
-      <Video_resources />
+      <VideoResources />
     </div>
   );
 };
 
-export default Video_resource;
+export default VideoResource;

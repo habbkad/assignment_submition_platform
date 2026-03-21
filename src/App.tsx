@@ -1,42 +1,60 @@
 import React, { useEffect, useState } from "react";
-import logo from "./logo.svg";
 import "./App.css";
-import { Box } from "@chakra-ui/react";
-import Sign_up from "./Components/Sign-up/Sign_up";
 import SignUp from "./pages/signUp/SignUp";
 import LogIn from "./pages/LogIn/LogIn";
-import User_routes from "./router/User_routes";
 import Navbar from "./Components/Navbar/Navbar";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { useAppSelector } from "./hooks/hook";
-import Sign_up_admin from "./Components/Sign-up/Sign_up_admin";
+import SignUpAdmin from "./Components/Sign-up/Sign_up_admin";
 import NavbarAdmin from "./Components/Admin/Navbar/Navbar";
 import Error from "./Components/Error/Error";
-import axios from "axios";
 import SignUpDetails from "./Components/Sign-up/SignUpDetails";
-import { log } from "console";
+import DemoLanding from "./Components/DemoLanding/DemoLanding";
+
 function App() {
   const { user } = useAppSelector((state) => state.user);
+  const isAuthenticated = Boolean(user.id);
+  const [demoRole, setDemoRole] = useState<"" | "student" | "tutor">("");
 
-  axios.defaults.baseURL = "http://localhost:5002/";
+  useEffect(() => {
+    const savedRole = window.localStorage.getItem("demo_role");
+    if (savedRole === "student" || savedRole === "tutor") {
+      setDemoRole(savedRole);
+    }
+  }, []);
+
+  const enterDemo = (role: "student" | "tutor") => {
+    window.localStorage.setItem("demo_role", role);
+    setDemoRole(role);
+  };
+
+  const exitDemo = () => {
+    window.localStorage.removeItem("demo_role");
+    setDemoRole("");
+  };
 
   return (
     <BrowserRouter>
-      {user.id === "" ? (
+      {isAuthenticated ? (
+        user.role === "tutor" ? (
+          <NavbarAdmin />
+        ) : (
+          <Navbar />
+        )
+      ) : demoRole === "tutor" ? (
+        <NavbarAdmin isDemo onExitDemo={exitDemo} />
+      ) : demoRole === "student" ? (
+        <Navbar isDemo onExitDemo={exitDemo} />
+      ) : (
         <Routes>
-          <Route path="/" element={<LogIn />} />
+          <Route path="/" element={<DemoLanding onSelectDemo={enterDemo} />} />
+          <Route path="/login" element={<LogIn />} />
           <Route path="/signup-details" element={<SignUp />} />
-          <Route path="/signup-admin" element={<Sign_up_admin />} />
+          <Route path="/signup-admin" element={<SignUpAdmin />} />
           <Route path="/signup" element={<SignUpDetails />} />
           <Route path="/*" element={<Error />} />
         </Routes>
-      ) : user.role === "tutor" ? (
-        <NavbarAdmin />
-      ) : (
-        <Navbar children={"hi"} />
       )}
-
-      {/* <LogIn /> */}
     </BrowserRouter>
   );
 }
