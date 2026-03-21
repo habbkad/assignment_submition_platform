@@ -1,13 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Syne:wght@500;600;700;800&display=swap');
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  background: var(--app-bg-light);
+}
+
+.chakra-ui-dark body {
+  background: var(--app-bg);
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.13), transparent 24%),
+    radial-gradient(circle at top right, rgba(0, 201, 177, 0.1), transparent 18%);
+}
+
+.panel-surface {
+  background: var(--app-surface-light);
+  border: 1px solid var(--app-border-light);
+}
+
+.chakra-ui-dark .panel-surface {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 89, 120, 0.5);
+  border-radius: 999px;
+}
+
+.chakra-ui-dark ::-webkit-scrollbar-thumb {
+  background: rgba(136, 146, 164, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 201, 177, 0.5);
 }
