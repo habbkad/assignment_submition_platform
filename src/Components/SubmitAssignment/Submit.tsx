@@ -61,9 +61,9 @@ const Submit = () => {
   const { token } = useAppSelector((state) => state.user.user);
   const precheck = useAppSelector((state) => state.ai.precheck);
   const assignmentCoach = useAppSelector((state) => state.ai.assignmentCoach);
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
 
@@ -259,9 +259,9 @@ const Submit = () => {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           bg={surface}
-          rounded="3xl"
+          rounded="md"
           p={{ base: 6, md: 8 }}
-          shadow="xl"
+          shadow="sm"
           borderWidth="1px"
           borderColor={border}
         >
@@ -281,7 +281,7 @@ const Submit = () => {
               <Text fontSize="sm" color={muted} mb={2}>
                 Submission completeness
               </Text>
-              <Progress value={completionScore} colorScheme="cyan" rounded="full" />
+              <Progress value={completionScore} colorScheme="brand" rounded="full" />
               <Text mt={2} fontWeight="600">
                 {completionScore}% ready
               </Text>
@@ -365,7 +365,7 @@ const Submit = () => {
             <Box
               border="1px dashed"
               borderColor={border}
-              rounded="2xl"
+              rounded="sm"
               p={6}
               bg={elevated}
               position="relative"
@@ -400,7 +400,7 @@ const Submit = () => {
             </Button>
             <Button
               rightIcon={<FiArrowRight />}
-              bg="gray.900"
+              bg="app.rail"
               color="white"
               _hover={{ bg: "gray.800" }}
               onClick={handleSubmit}
@@ -417,11 +417,11 @@ const Submit = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
-            bg="gray.900"
+            bg="app.rail"
             color="white"
-            rounded="3xl"
+            rounded="md"
             p={6}
-            shadow="xl"
+            shadow="sm"
           >
             <HStack mb={4} justify="space-between">
               <Text fontSize="xl" fontWeight="700">
@@ -439,7 +439,7 @@ const Submit = () => {
                     {precheck.score}
                   </Text>
                 </Box>
-                <Alert status={precheck.ready ? "success" : "warning"} rounded="2xl">
+                <Alert status={precheck.ready ? "success" : "warning"} rounded="sm">
                   <AlertIcon />
                   <AlertDescription>
                     {precheck.ready
@@ -491,9 +491,9 @@ const Submit = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
             bg={surface}
-            rounded="3xl"
+            rounded="md"
             p={6}
-            shadow="xl"
+            shadow="sm"
             border="1px solid"
             borderColor={border}
           >
@@ -505,7 +505,7 @@ const Submit = () => {
                 as="img"
                 src={previewUrl}
                 alt="Submission preview"
-                rounded="2xl"
+                rounded="sm"
                 border="1px solid"
                 borderColor="gray.100"
               />
@@ -514,7 +514,7 @@ const Submit = () => {
                 justify="center"
                 minH="260px"
                 bg={elevated}
-                rounded="2xl"
+                rounded="sm"
                 border="1px dashed"
                 borderColor={border}
               >
@@ -527,11 +527,11 @@ const Submit = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            bg="rgba(15,23,42,0.96)"
+            bg="app.rail"
             color="white"
-            rounded="3xl"
+            rounded="md"
             p={6}
-            shadow="xl"
+            shadow="sm"
           >
             <HStack justify="space-between" mb={4}>
               <Box>

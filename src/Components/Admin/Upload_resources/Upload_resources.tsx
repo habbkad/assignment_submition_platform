@@ -55,9 +55,9 @@ const UploadResources = () => {
     stack: "Frontend",
   });
 
-  const surface = useColorModeValue("rgba(255,255,255,0.95)", "rgba(15,23,42,0.88)");
-  const subtle = useColorModeValue("rgba(248,250,252,0.95)", "rgba(2,6,23,0.7)");
-  const border = useColorModeValue("rgba(148,163,184,0.18)", "rgba(255,255,255,0.12)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
+  const subtle = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.500", "gray.300");
 
@@ -106,8 +106,8 @@ const UploadResources = () => {
 
   return (
     <Box maxW="6xl">
-      <Box bg={surface} rounded="3xl" p={{ base: 6, md: 8 }} shadow="2xl" border="1px solid" borderColor={border}>
-        <Badge colorScheme="cyan" mb={3} px={3} py={1} rounded="full">
+      <Box bg={surface} rounded="md" p={{ base: 6, md: 8 }} shadow="sm" border="1px solid" borderColor={border}>
+        <Badge colorScheme="brand" mb={3} px={3} py={1} rounded="full">
           Tutor Publishing
         </Badge>
         <Text fontSize={{ base: "2xl", md: "4xl" }} fontWeight="800" color={titleColor}>
@@ -119,7 +119,7 @@ const UploadResources = () => {
 
         <form onSubmit={handleSubmit}>
           <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={6} mt={8}>
-            <Box bg={subtle} rounded="3xl" p={5} border="1px solid" borderColor={border}>
+            <Box bg={subtle} rounded="md" p={5} border="1px solid" borderColor={border}>
               <Text fontSize="xl" fontWeight="800" color={titleColor} mb={4}>
                 Course selection
               </Text>
@@ -213,7 +213,7 @@ const UploadResources = () => {
               )}
             </Box>
 
-            <Box bg={subtle} rounded="3xl" p={5} border="1px solid" borderColor={border}>
+            <Box bg={subtle} rounded="md" p={5} border="1px solid" borderColor={border}>
               <Text fontSize="xl" fontWeight="800" color={titleColor} mb={4}>
                 Module details
               </Text>

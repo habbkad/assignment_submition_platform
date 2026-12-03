@@ -20,6 +20,7 @@ function UserRoutes() {
           <Route path="assignments/:id" element={<AssignmentDetail />} />
         </Route>
         <Route path="submit-assignment" element={<Submit />} />
+        <Route path="weekly-content" element={<WeeklyContent />} />
         <Route path="weeekly-content" element={<WeeklyContent />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Error />} />

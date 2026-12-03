@@ -16,6 +16,7 @@ function TutorRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/upload-resources" element={<UploadResources />} />
         <Route path="/video-resources" element={<VideoResource />} />
+        <Route path="weekly-content" element={<WeeklyContent />} />
         <Route path="weeekly-content" element={<WeeklyContent />} />
         <Route path="/assignment/">
           <Route path={":id"} element={<AssignmentDetail />} />

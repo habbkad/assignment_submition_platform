@@ -33,24 +33,24 @@ const NewAssignments = () => {
       </Text>
 
       <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mt={6} mb={6}>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>Pending</StatLabel>
           <StatNumber>{data.length}</StatNumber>
         </Stat>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>With repo links</StatLabel>
           <StatNumber>{data.filter((item) => item.github_link).length}</StatNumber>
         </Stat>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>Missing demos</StatLabel>
           <StatNumber>{data.filter((item) => !item.demo_link).length}</StatNumber>
         </Stat>
       </SimpleGrid>
 
-      <Box bg="white" rounded="3xl" shadow="xl" overflow="hidden">
+      <Box bg="app.surface" rounded="md" shadow="sm" overflow="hidden">
         <TableContainer>
           <Table variant="simple">
-            <Thead bg="gray.50">
+            <Thead bg="app.elevated">
               <Tr>
                 <Th>Topic</Th>
                 <Th>Gen</Th>

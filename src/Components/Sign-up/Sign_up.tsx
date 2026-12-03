@@ -53,11 +53,11 @@ function SignUp() {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [email, setEmail] = useState(signupState?.email || "");
 
-  const bg = useColorModeValue("gray.50", "gray.900");
-  const cardBg = useColorModeValue("rgba(255, 255, 255, 0.88)", "rgba(15, 23, 42, 0.88)");
-  const borderColor = useColorModeValue("gray.200", "whiteAlpha.200");
-  const inputBg = useColorModeValue("white", "gray.800");
-  const headerColor = useColorModeValue("gray.900", "white");
+  const bg = useColorModeValue("app.bg", "app.bg");
+  const cardBg = useColorModeValue("app.surface", "app.surface");
+  const borderColor = useColorModeValue("app.border", "app.border");
+  const inputBg = useColorModeValue("app.surface", "app.surface");
+  const headerColor = useColorModeValue("app.text", "app.text");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,10 +112,10 @@ function SignUp() {
         <Box
           bg={cardBg}
           p={8}
-          rounded="3xl"
+          rounded="md"
           border="1px solid"
           borderColor={borderColor}
-          shadow="xl"
+          shadow="sm"
           maxW="lg"
           textAlign="center"
         >
@@ -152,11 +152,10 @@ function SignUp() {
           <Box
             bg={cardBg}
             p={{ base: 6, md: 10 }}
-            rounded="3xl"
-            shadow="2xl"
+            rounded="md"
+            shadow="sm"
             border="1px solid"
             borderColor={borderColor}
-            backdropFilter="blur(12px)"
           >
             <form onSubmit={handleSubmit}>
               <Box textAlign="center" mb={10}>

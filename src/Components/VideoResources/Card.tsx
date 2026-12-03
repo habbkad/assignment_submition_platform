@@ -28,11 +28,10 @@ interface Props {
 }
 
 export default function Card(props: Props) {
-  const bgCard = useColorModeValue("rgba(255, 255, 255, 0.92)", "rgba(15, 23, 42, 0.88)");
-  const borderColor = useColorModeValue("rgba(148, 163, 184, 0.2)", "rgba(255,255,255,0.12)");
-  const muted = useColorModeValue("gray.500", "gray.300");
-  const heading = useColorModeValue("gray.900", "white");
-  const accent = props.accentColor || "#06b6d4";
+  const bgCard = useColorModeValue("app.surface", "app.surface");
+  const borderColor = useColorModeValue("app.border", "app.border");
+  const muted = useColorModeValue("app.muted", "app.muted");
+  const heading = useColorModeValue("app.text", "app.text");
 
   return (
     <motion.div
@@ -43,20 +42,19 @@ export default function Card(props: Props) {
         maxW={"300px"}
         w={"full"}
         bg={bgCard}
-        backdropFilter="blur(12px)"
         border="1px solid"
         borderColor={borderColor}
-        boxShadow={"md"}
-        rounded={"2xl"}
+        boxShadow="sm"
+        rounded="md"
         p={6}
         overflow={"hidden"}
         cursor="pointer"
-        _hover={{ shadow: "2xl", borderColor: accent }}
-        transition="all 0.3s"
+        _hover={{ shadow: "sm", borderColor: "brand.500" }}
+        transition="border-color 0.15s ease"
       >
         <Box
           h={"62px"}
-          bgGradient={`linear(to-r, ${accent}, brand.500)`}
+          bg="brand.600"
           mt={-6}
           mx={-6}
           mb={6}
@@ -73,7 +71,7 @@ export default function Card(props: Props) {
               {props.courseName || "Course"}
             </Badge>
             {props.week ? (
-              <Badge colorScheme="blue" variant="subtle" rounded="full" px={3} py={1}>
+              <Badge colorScheme="brand" variant="subtle" rounded="full" px={3} py={1}>
                 Week {props.week}
               </Badge>
             ) : null}
@@ -125,7 +123,7 @@ export default function Card(props: Props) {
           <Button
             size="sm"
             leftIcon={<FiEdit3 />}
-            colorScheme="blue"
+            colorScheme="brand"
             onClick={props.onSubmitAssignment}
             flex={1}
           >

@@ -51,8 +51,8 @@ function WeeklyContent() {
   const selectedLesson = lessons[activeIndex];
 
   const bg = useColorModeValue("transparent", "transparent");
-  const glassBg = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const borderColor = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const glassBg = useColorModeValue("#fbfcfb", "#1b3036");
+  const borderColor = useColorModeValue("#cbd8d6", "#345057");
   const activeColor = useColorModeValue("brand.600", "accent.300");
   const textColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
@@ -82,12 +82,11 @@ function WeeklyContent() {
               <Box flex="2">
                 <Box
                   bg={glassBg}
-                  backdropFilter="blur(16px)"
                   border="1px solid"
                   borderColor={borderColor}
-                  rounded="2xl"
+                  rounded="sm"
                   overflow="hidden"
-                  shadow="2xl"
+                  shadow="sm"
                   position="relative"
                 >
                   <Box position="relative" pt="56.25%">
@@ -109,7 +108,7 @@ function WeeklyContent() {
                       </Text>
                     </Flex>
                     <Flex gap={4}>
-                      <Badge colorScheme="blue" variant="subtle">Learning Module</Badge>
+                      <Badge colorScheme="brand" variant="subtle">Learning Module</Badge>
                       <Badge colorScheme="purple" variant="subtle">Week Content</Badge>
                     </Flex>
                   </Box>
@@ -120,11 +119,10 @@ function WeeklyContent() {
               <Box flex="1">
                 <Box
                   bg={glassBg}
-                  backdropFilter="blur(16px)"
                   border="1px solid"
                   borderColor={borderColor}
-                  rounded="2xl"
-                  shadow="xl"
+                  rounded="sm"
+                  shadow="sm"
                   h="full"
                   maxH={{ lg: "650px" }}
                   overflow="hidden"
@@ -203,11 +201,10 @@ function WeeklyContent() {
             <Grid templateColumns={{ base: "1fr", xl: "1fr 1fr" }} gap={6}>
               <Box
                 bg={glassBg}
-                backdropFilter="blur(16px)"
                 border="1px solid"
                 borderColor={borderColor}
-                rounded="2xl"
-                shadow="xl"
+                rounded="sm"
+                shadow="sm"
                 p={6}
               >
                 <Flex justify="space-between" align={{ base: "start", md: "center" }} gap={4} direction={{ base: "column", md: "row" }}>
@@ -232,7 +229,7 @@ function WeeklyContent() {
                   <Button
                     leftIcon={<FiEdit3 />}
                     rightIcon={<FiArrowRight />}
-                    colorScheme="blue"
+                    colorScheme="brand"
                     onClick={() =>
                       navigate("/submit-assignment", {
                         state: {
@@ -253,17 +250,16 @@ function WeeklyContent() {
 
               <Box
                 bg={glassBg}
-                backdropFilter="blur(16px)"
                 border="1px solid"
                 borderColor={borderColor}
-                rounded="2xl"
-                shadow="xl"
+                rounded="sm"
+                shadow="sm"
                 p={6}
               >
                 <Flex align="center" gap={3} mb={4}>
                   <Icon as={FiBookOpen} color="blue.500" />
                   <Box>
-                    <Badge colorScheme="blue" mb={2}>
+                    <Badge colorScheme="brand" mb={2}>
                       Module notes
                     </Badge>
                     <Text fontSize="2xl" fontWeight="700" color={textColor}>
@@ -275,7 +271,7 @@ function WeeklyContent() {
                 {moduleNotes.length ? (
                   <Box>
                     {moduleNotes.map((entry: { title: string; note: string }) => (
-                      <Box key={entry.title} bg="blackAlpha.50" _dark={{ bg: "whiteAlpha.50" }} rounded="xl" p={4} mb={3}>
+                      <Box key={entry.title} bg="blackAlpha.50" _dark={{ bg: "whiteAlpha.50" }} rounded="sm" p={4} mb={3}>
                         <Text fontWeight="700" color={textColor} mb={1}>
                           {entry.title}
                         </Text>

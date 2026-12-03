@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Badge,
   FormControl,
   FormLabel,
   Input,
@@ -12,18 +13,18 @@ import {
   Text,
   Spinner,
   useToast,
-  useColorModeValue,
   Heading,
+  VStack,
+  HStack,
+  Icon,
 } from "@chakra-ui/react";
 import { useAppDispatch } from "../../hooks/hook";
 import { addUser } from "../../Redux/UserSlice";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import api from "../../services/api";
-
-interface Props {}
-
-const LogIn = (props: Props) => {
+import { FiArrowRight, FiMail, FiShield, FiZap } from "react-icons/fi";
+const LogIn = () => {
   const baseURL = "/api/v1/auth/login";
 
   const dispatch = useAppDispatch();
@@ -35,15 +36,7 @@ const LogIn = (props: Props) => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  const bg = useColorModeValue("gray.50", "gray.900");
-  const cardBg = useColorModeValue(
-    "rgba(255, 255, 255, 0.85)",
-    "rgba(26, 32, 44, 0.85)",
-  );
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-  const inputBg = useColorModeValue("white", "gray.800");
-  const headerColor = useColorModeValue("gray.800", "white");
+  const [loginRole, setLoginRole] = useState<"student" | "tutor">("student");
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -52,8 +45,9 @@ const LogIn = (props: Props) => {
       const { data } = await api.post(
         baseURL,
         {
-          email,
+          email: email.trim().toLowerCase(),
           password,
+          role: loginRole,
         },
       );
 
@@ -62,11 +56,10 @@ const LogIn = (props: Props) => {
       setLoading(false);
       navigate("/");
     } catch (err) {
-      console.log(err);
       setLoading(false);
       toast({
         title: "Login failed",
-        description: "Check your email and password and try again.",
+        description: (err as any)?.response?.data?.message || "Check your email and password and try again.",
         status: "error",
       });
     }
@@ -75,9 +68,9 @@ const LogIn = (props: Props) => {
   return (
     <Box
       minH="100vh"
-      bg={bg}
-      py={12}
-      px={4}
+      bg="app.bg"
+      px={{ base: 4, md: 8, xl: 12 }}
+      py={{ base: 6, md: 8 }}
       display="flex"
       alignItems="center"
       justifyContent="center"
@@ -101,103 +94,166 @@ const LogIn = (props: Props) => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          style={{ width: "100%", maxWidth: "450px" }}
+          style={{ width: "100%", maxWidth: "1200px" }}
         >
-          <Box
-            bg={cardBg}
-            p={8}
-            rounded="2xl"
-            shadow="2xl"
-            border="1px solid"
-            borderColor={borderColor}
-            backdropFilter="blur(12px)"
-          >
-            <form onSubmit={handleSubmit}>
-              <Box textAlign="center" mb={8}>
-                <Heading fontSize="3xl" fontWeight="bold" color={headerColor}>
-                  Welcome Back
+          <Flex gap={{ base: 6, xl: 12 }} align="stretch" direction={{ base: "column", xl: "row" }}>
+            <Flex
+              flex="1"
+              rounded="md"
+              p={{ base: 8, md: 10 }}
+              bg="app.rail"
+              border="1px solid"
+              borderColor="whiteAlpha.120"
+              color="white"
+              minH={{ xl: "760px" }}
+              justify="space-between"
+              direction="column"
+            >
+              <Box>
+                <HStack mb={6} spacing={4}>
+                  <Box bg="whiteAlpha.120" rounded="sm" p={3}>
+                    <Icon as={FiShield} boxSize={6} color="accent.400" />
+                  </Box>
+                  <Box>
+                    <Text fontSize="2xl" fontWeight="800">Academic Precision</Text>
+                    <Text color="gray.400" textTransform="uppercase" letterSpacing="0.18em" fontSize="xs">
+                      Curated Learning Workspace
+                    </Text>
+                  </Box>
+                </HStack>
+                <Heading className="auth-hero-copy" fontSize={{ base: "4xl", md: "6xl" }} lineHeight="0.95" maxW="560px">
+                  Enter the academic sanctuary.
                 </Heading>
-                <Text mt={2} color="gray.500">
-                  Sign in to your account
+                <Text mt={6} color="gray.300" fontSize={{ base: "md", md: "xl" }} maxW="560px">
+                  Move through courses, modules, assignments, and AI study support in one disciplined workspace.
                 </Text>
               </Box>
 
-              <FormControl mt={6}>
-                <FormLabel fontWeight="medium">Email address</FormLabel>
-                <Input
-                  type="email"
-                  placeholder="Enter your email"
-                  size="lg"
-                  variant="filled"
-                  rounded="lg"
-                  _focus={{ borderColor: "blue.500", bg: inputBg }}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </FormControl>
+              <VStack align="stretch" spacing={4}>
+                <Box className="panel-surface" rounded="md" p={5}>
+                  <Badge bg="accent.500" color="surface.900" mb={3}>System operational</Badge>
+                  <Text fontWeight="700" color="app.text">Secure student and tutor access</Text>
+                  <Text color="app.muted" mt={2}>Use your seeded accounts or your own registered account to enter the workspace.</Text>
+                </Box>
+                <HStack spacing={8} color="gray.400" fontSize="sm" letterSpacing="0.16em" textTransform="uppercase">
+                  <Text>Institutional Integrity</Text>
+                  <Text>AI Insights</Text>
+                </HStack>
+              </VStack>
+            </Flex>
 
-              <FormControl mt={6}>
-                <FormLabel fontWeight="medium">Password</FormLabel>
-                <InputGroup size="lg">
-                  <Input
-                    pr="4.5rem"
-                    type={show ? "text" : "password"}
-                    placeholder="Enter your password"
-                    variant="filled"
-                    rounded="lg"
-                    _focus={{ borderColor: "blue.500", bg: inputBg }}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <InputRightElement width="4.5rem">
+            <Box
+              flex={{ base: "unset", xl: "0 0 460px" }}
+              bg="app.rail"
+              p={{ base: 6, md: 8 }}
+              rounded="md"
+              shadow="sm"
+              border="1px solid"
+              borderColor="whiteAlpha.120"
+              color="white"
+              alignSelf="center"
+              w="full"
+              maxW="460px"
+            >
+              <form onSubmit={handleSubmit}>
+                <Box textAlign="center" mb={8}>
+                  <Box bg="whiteAlpha.100" rounded="sm" p={3} w="fit-content" mx="auto" mb={4}>
+                    <Icon as={FiZap} color="accent.400" boxSize={5} />
+                  </Box>
+                  <Heading fontSize="4xl" fontWeight="800">
+                    Sign in
+                  </Heading>
+                  <Text mt={2} color="gray.400">
+                    Choose your account type, then enter your credentials.
+                  </Text>
+                </Box>
+
+                <HStack bg="whiteAlpha.100" p={1} rounded="md" mb={6}>
+                  {(["student", "tutor"] as const).map((role) => (
                     <Button
+                      key={role}
                       type="button"
-                      h="1.75rem"
-                      size="sm"
-                      onClick={handleClick}
-                      variant="ghost"
-                      colorScheme="blue"
+                      flex={1}
+                      variant={loginRole === role ? "solid" : "ghost"}
+                      bg={loginRole === role ? "brand.600" : "transparent"}
+                      color="white"
+                      _hover={{ bg: loginRole === role ? "brand.700" : "whiteAlpha.200" }}
+                      onClick={() => setLoginRole(role)}
+                      aria-pressed={loginRole === role}
                     >
-                      {show ? "Hide" : "Show"}
+                      {role === "student" ? "Student login" : "Tutor login"}
                     </Button>
-                  </InputRightElement>
-                </InputGroup>
-              </FormControl>
+                  ))}
+                </HStack>
 
-              <Button
-                mt={10}
-                w="full"
-                size="lg"
-                colorScheme="blue"
-                type="submit"
-                rounded="lg"
-                boxShadow="0 4px 14px 0 rgba(49, 130, 206, 0.39)"
-                _hover={{
-                  transform: "translateY(-2px)",
-                  boxShadow: "0 6px 20px 0 rgba(49, 130, 206, 0.39)",
-                }}
-                transition="all 0.2s"
-              >
-                Sign In
-              </Button>
+                <FormControl mt={6}>
+                  <FormLabel color="gray.400" textTransform="uppercase" letterSpacing="0.18em" fontSize="xs">
+                    Institutional email
+                  </FormLabel>
+                  <InputGroup size="lg">
+                    <InputRightElement pointerEvents="none">
+                      <Icon as={FiMail} color="gray.500" />
+                    </InputRightElement>
+                    <Input
+                      type="email"
+                      placeholder="name@institution.edu"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </InputGroup>
+                </FormControl>
 
-              <Flex mt={6} justify="center" align="center">
-                <Text color="gray.500" fontSize="sm">
-                  Don't have an account?{" "}
+                <FormControl mt={6}>
+                  <Flex justify="space-between" align="center" mb={2}>
+                    <FormLabel m={0} color="gray.400" textTransform="uppercase" letterSpacing="0.18em" fontSize="xs">
+                      Password
+                    </FormLabel>
+                  </Flex>
+                  <InputGroup size="lg">
+                    <InputRightElement width="5rem">
+                      <Button
+                        type="button"
+                        h="1.75rem"
+                        size="sm"
+                        onClick={handleClick}
+                        variant="ghost"
+                        color="accent.300"
+                      >
+                        {show ? "Hide" : "Show"}
+                      </Button>
+                    </InputRightElement>
+                    <Input
+                      pr="5rem"
+                      type={show ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </InputGroup>
+                </FormControl>
+
+                <Button mt={10} w="full" size="lg" type="submit" rightIcon={<FiArrowRight />}>
+                  Sign In
+                </Button>
+
+                <Text mt={8} color="gray.400" textAlign="center" fontSize="sm">
+                  New to the platform?{" "}
                   <Text
                     as="span"
-                    color="blue.500"
-                    fontWeight="semibold"
+                    color="accent.400"
+                    fontWeight="700"
                     cursor="pointer"
                     _hover={{ textDecoration: "underline" }}
                     onClick={() => navigate("/signup")}
                   >
-                    Sign up
+                    Request enrollment
                   </Text>
                 </Text>
-              </Flex>
-            </form>
-          </Box>
+              </form>
+            </Box>
+          </Flex>
         </motion.div>
       )}
     </Box>

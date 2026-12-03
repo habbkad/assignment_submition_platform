@@ -1,36 +1,60 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Syne:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
 
 body {
   margin: 0;
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #18323a;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
-  background: var(--app-bg-light);
+  background: #eaf0ef;
 }
 
-.chakra-ui-dark body {
-  background: var(--app-bg);
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #dfa942;
+  outline-offset: 2px;
 }
 
 code {
-  font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+  font-family: 'IBM Plex Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
 .app-shell {
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.13), transparent 24%),
-    radial-gradient(circle at top right, rgba(0, 201, 177, 0.1), transparent 18%);
+  min-height: 100vh;
+  background: #eaf0ef;
 }
 
 .panel-surface {
-  background: var(--app-surface-light);
-  border: 1px solid var(--app-border-light);
+  background: #fbfcfb;
+  border: 1px solid #cbd8d6;
+  box-shadow: 0 1px 3px rgba(24, 50, 58, 0.06);
+}
+
+.chakra-ui-dark .app-shell {
+  background: #12252b;
 }
 
 .chakra-ui-dark .panel-surface {
-  background: var(--app-surface);
-  border-color: var(--app-border);
+  background: #1b3036;
+  border-color: #345057;
+}
+
+.auth-hero-copy {
+  text-wrap: balance;
 }
 
 ::-webkit-scrollbar {
@@ -43,14 +67,22 @@ code {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(74, 89, 120, 0.5);
-  border-radius: 999px;
-}
-
-.chakra-ui-dark ::-webkit-scrollbar-thumb {
-  background: rgba(136, 146, 164, 0.35);
+  background: #a9bbb8;
+  border: 2px solid #eaf0ef;
+  border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 201, 177, 0.5);
+  background: #718b86;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

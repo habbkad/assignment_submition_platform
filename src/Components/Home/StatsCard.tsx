@@ -30,12 +30,11 @@ function StatsCard(props: StatsCardProps) {
       <Stat
         px={{ base: 2, md: 4 }}
         py={"5"}
-        shadow={"xl"}
+        shadow="sm"
         border={"1px solid"}
-        borderColor={useColorModeValue("gray.200", "gray.600")}
-        bg={useColorModeValue("rgba(255, 255, 255, 0.8)", "rgba(26, 32, 44, 0.8)")}
-        backdropFilter="blur(10px)"
-        rounded={"2xl"}
+        borderColor={useColorModeValue("app.border", "app.border")}
+        bg={useColorModeValue("app.surface", "app.surface")}
+        rounded="md"
         transition="box-shadow 0.3s ease"
         _hover={{ boxShadow: "2xl" }}
       >
@@ -51,8 +50,8 @@ function StatsCard(props: StatsCardProps) {
           <Box
             my={"auto"}
             p={3}
-            bg={useColorModeValue("blue.50", "blue.900")}
-            color={useColorModeValue("blue.500", "blue.200")}
+            bg={useColorModeValue("brand.100", "brand.900")}
+            color={useColorModeValue("brand.700", "brand.200")}
             rounded={"full"}
             alignContent={"center"}
           >

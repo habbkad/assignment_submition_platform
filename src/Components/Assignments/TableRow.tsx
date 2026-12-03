@@ -3,7 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 const TableRow = ({ item }: any) => {
-  const hoverBg = useColorModeValue("gray.50", "gray.700");
+  const hoverBg = useColorModeValue("app.elevated", "app.elevated");
   const navigate = useNavigate();
   return (
     <Tr

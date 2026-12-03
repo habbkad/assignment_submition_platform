@@ -40,13 +40,14 @@ const Profile = () => {
   const { student, tutor } = useAppSelector((state) => state.student);
   const { studentAssignments, unapprovedAssignments } = useAppSelector((state) => state.assignments);
   const rawResources = useAppSelector((state) => state.resources);
-  const isStudent = user.role === "student";
+  // The demo workspace has no authenticated role, but its default shell is the student view.
+  const isStudent = user.role !== "tutor";
   const profileData: any = isStudent ? student : tutor;
   const { courses } = normalizeResourcesState(rawResources);
 
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
 
@@ -112,11 +113,11 @@ const Profile = () => {
     <MotionBox initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
       <Grid templateColumns={{ base: "1fr", xl: "0.76fr 1.24fr" }} gap={6}>
         <Box
-          bg="rgba(10,14,26,0.96)"
+          bg="app.rail"
           color="white"
-          rounded="3xl"
+          rounded="md"
           p={8}
-          shadow="xl"
+          shadow="sm"
           border="1px solid"
           borderColor="whiteAlpha.200"
         >
@@ -156,7 +157,7 @@ const Profile = () => {
         </Box>
 
         <VStack align="stretch" spacing={6}>
-          <Box bg={surface} rounded="3xl" p={{ base: 6, md: 8 }} shadow="xl" border="1px solid" borderColor={border}>
+          <Box bg={surface} rounded="md" p={{ base: 6, md: 8 }} shadow="sm" border="1px solid" borderColor={border}>
             <HStack justify="space-between" mb={8} align="start">
               <Box>
                 <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700" color={titleColor}>
@@ -173,7 +174,7 @@ const Profile = () => {
 
             <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={5}>
               {fields.map((field) => (
-                <Box key={field.label} bg={elevated} rounded="2xl" p={5} border="1px solid" borderColor={border}>
+                <Box key={field.label} bg={elevated} rounded="sm" p={5} border="1px solid" borderColor={border}>
                   <Text fontSize="sm" color={muted} mb={1}>
                     {field.label}
                   </Text>
@@ -186,7 +187,7 @@ const Profile = () => {
           </Box>
 
           <Grid templateColumns={{ base: "1fr", lg: "1fr 1fr" }} gap={6}>
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <HStack justify="space-between" mb={5}>
                 <Box>
                   <Text fontSize="xl" fontWeight="700" color={titleColor}>
@@ -206,7 +207,7 @@ const Profile = () => {
               <VStack align="stretch" spacing={3}>
                 {courseHistory.length ? (
                   courseHistory.map((course) => (
-                    <Box key={course.slug} bg={elevated} rounded="2xl" p={4} border="1px solid" borderColor={border}>
+                    <Box key={course.slug} bg={elevated} rounded="sm" p={4} border="1px solid" borderColor={border}>
                       <HStack justify="space-between" mb={1}>
                         <Text fontWeight="700" color={titleColor}>
                           {course.name}
@@ -226,7 +227,7 @@ const Profile = () => {
               </VStack>
             </Box>
 
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <HStack justify="space-between" mb={5}>
                 <Box>
                   <Text fontSize="xl" fontWeight="700" color={titleColor}>
@@ -246,7 +247,7 @@ const Profile = () => {
               <VStack align="stretch" spacing={3}>
                 {(isStudent ? history.submittedAssignments : assignmentHistory).length ? (
                   (isStudent ? history.submittedAssignments : assignmentHistory).slice(0, 6).map((assignment: any) => (
-                    <Box key={assignment._id || assignment.key} bg={elevated} rounded="2xl" p={4} border="1px solid" borderColor={border}>
+                    <Box key={assignment._id || assignment.key} bg={elevated} rounded="sm" p={4} border="1px solid" borderColor={border}>
                       <HStack justify="space-between" mb={1}>
                         <Text fontWeight="700" color={titleColor}>
                           {assignment.title}
@@ -279,7 +280,7 @@ const Profile = () => {
           </Grid>
 
           {isStudent ? (
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <HStack justify="space-between" mb={5}>
                 <Box>
                   <Text fontSize="xl" fontWeight="700" color={titleColor}>
@@ -295,7 +296,7 @@ const Profile = () => {
               <VStack align="stretch" spacing={3}>
                 {history.missedAssignments.length ? (
                   history.missedAssignments.map((assignment) => (
-                    <Box key={assignment.key} bg={elevated} rounded="2xl" p={4} border="1px solid" borderColor={border}>
+                    <Box key={assignment.key} bg={elevated} rounded="sm" p={4} border="1px solid" borderColor={border}>
                       <HStack justify="space-between" mb={1}>
                         <Text fontWeight="700" color={titleColor}>
                           {assignment.title}
@@ -318,7 +319,7 @@ const Profile = () => {
 
       <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered>
         <ModalOverlay bg="blackAlpha.700" backdropFilter="blur(6px)" />
-        <ModalContent bg={surface} border="1px solid" borderColor={border} rounded="3xl">
+        <ModalContent bg={surface} border="1px solid" borderColor={border} rounded="md">
           <ModalHeader color={titleColor}>Edit profile details</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
@@ -387,8 +388,8 @@ const ProfileField = ({
   value: string;
   onChange: (value: string) => void;
 }) => {
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
 
   return (
     <FormControl>

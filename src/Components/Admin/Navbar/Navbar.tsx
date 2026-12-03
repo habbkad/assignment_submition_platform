@@ -4,12 +4,16 @@ import {
   Badge,
   Box,
   BoxProps,
+  Button,
   Drawer,
   DrawerContent,
   Flex,
   HStack,
   Icon,
   IconButton,
+  Input,
+  InputGroup,
+  InputLeftElement,
   Menu,
   MenuButton,
   MenuDivider,
@@ -23,12 +27,15 @@ import {
   FiBookOpen,
   FiChevronDown,
   FiClipboard,
+  FiBell,
   FiHome,
+  FiHelpCircle,
   FiLogOut,
   FiMenu,
+  FiPlusCircle,
+  FiSearch,
   FiSettings,
   FiUploadCloud,
-  FiZap,
 } from "react-icons/fi";
 import { IconType } from "react-icons";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -64,7 +71,7 @@ export default function TutorShell({
   useTutor(user.id);
 
   return (
-    <Box minH="100vh" className="app-shell">
+    <Box minH="100vh" className="app-shell academic-shell">
       <SidebarContent display={{ base: "none", lg: "block" }} onClose={onClose} />
       <Drawer isOpen={isOpen} placement="left" onClose={onClose} size="full">
         <DrawerContent>
@@ -72,7 +79,7 @@ export default function TutorShell({
         </DrawerContent>
       </Drawer>
       <Topbar onOpen={onOpen} isDemo={isDemo} onExitDemo={onExitDemo} />
-      <Box ml={{ base: 0, lg: 80 }} px={{ base: 4, md: 6 }} py={{ base: 4, md: 6 }}>
+      <Box ml={{ base: 0, lg: 64 }} px={{ base: 4, md: 8 }} py={{ base: 4, md: 6 }}>
         <TutorRoutes />
       </Box>
     </Box>
@@ -85,12 +92,11 @@ function SidebarContent({ onClose, ...rest }: BoxProps & { onClose: () => void }
 
   return (
     <Box
-      bg="rgba(10, 14, 26, 0.96)"
-      backdropFilter="blur(18px)"
+      bg="app.rail"
       color="white"
       borderRightWidth="1px"
-      borderColor="whiteAlpha.200"
-      w={{ base: "full", lg: 80 }}
+      borderColor="whiteAlpha.300"
+      w={{ base: "full", lg: 64 }}
       pos="fixed"
       h="full"
       px={5}
@@ -99,11 +105,11 @@ function SidebarContent({ onClose, ...rest }: BoxProps & { onClose: () => void }
     >
       <Flex align="center" justify="space-between" mb={8}>
         <Box>
-          <Text fontSize="xs" letterSpacing="0.2em" color="accent.300" textTransform="uppercase">
-            Tutor Workspace
+          <Text fontSize="sm" color="gray.300">
+            Tutor workspace
           </Text>
-          <Text fontSize="2xl" fontWeight="700">
-            Atlas Teach
+          <Text fontSize="2xl" fontWeight="700" letterSpacing="-0.04em">
+            Coursework
           </Text>
         </Box>
         <IconButton
@@ -115,27 +121,20 @@ function SidebarContent({ onClose, ...rest }: BoxProps & { onClose: () => void }
       </Flex>
 
       <Box
-        mb={8}
+        mb={7}
         p={4}
-        rounded="3xl"
-        bgGradient="linear(to-br, rgba(37,99,235,0.98), rgba(10,14,26,0.98))"
+        rounded="md"
+        bg="app.railSurface"
         color="white"
-        boxShadow="0 24px 50px rgba(15, 23, 42, 0.34)"
+        borderLeft="3px solid"
+        borderColor="accent.400"
       >
-        <HStack justify="space-between" align="start">
-          <Box>
-            <Badge bg="whiteAlpha.300" color="white" mb={2}>
-              Review Operations
-            </Badge>
-            <Text fontSize="lg" fontWeight="700">
-              Manage course quality without losing context
-            </Text>
-            <Text fontSize="sm" color="whiteAlpha.900" mt={1}>
-              Publish modular learning paths, review submissions, and use AI drafts only where they save real tutor time.
-            </Text>
-          </Box>
-          <Icon as={FiZap} boxSize={5} />
-        </HStack>
+        <Text fontSize="sm" fontWeight="700">From lesson to feedback</Text>
+        <VStack align="stretch" spacing={1} mt={3} color="gray.200" fontSize="sm">
+          <Text>1&nbsp; Publish course material</Text>
+          <Text>2&nbsp; Review submissions</Text>
+          <Text>3&nbsp; Return useful feedback</Text>
+        </VStack>
       </Box>
 
       <VStack spacing={2} align="stretch">
@@ -145,16 +144,24 @@ function SidebarContent({ onClose, ...rest }: BoxProps & { onClose: () => void }
           return (
             <Flex
               key={link.name}
+              as="button"
+              type="button"
+              aria-current={active ? "page" : undefined}
               align="center"
               gap={3}
-              px={4}
+              px={3}
               py={3}
-              rounded="xl"
+              rounded="sm"
+              borderLeft="3px solid"
+              borderColor={active ? "accent.400" : "transparent"}
+              textAlign="left"
+              w="full"
               cursor="pointer"
-              bg={active ? "whiteAlpha.200" : "transparent"}
+              bg={active ? "app.railSurface" : "transparent"}
               color={active ? "white" : "gray.300"}
-              _hover={{ bg: "whiteAlpha.100", color: "white", transform: "translateX(4px)" }}
-              transition="all 0.18s ease"
+              _hover={{ bg: "app.railSurface", color: "white" }}
+              _focusVisible={{ outline: "3px solid", outlineColor: "accent.300", outlineOffset: "2px" }}
+              transition="background-color 0.15s ease, color 0.15s ease"
               onClick={() => navigate(link.location)}
             >
               <Icon as={link.icon} boxSize={5} />
@@ -168,6 +175,22 @@ function SidebarContent({ onClose, ...rest }: BoxProps & { onClose: () => void }
           );
         })}
       </VStack>
+
+      <Box mt="auto" pt={8}>
+        <Button w="full" leftIcon={<FiPlusCircle />} mb={4} onClick={() => navigate("/upload-resources")}>
+          Create module
+        </Button>
+        <VStack align="stretch" spacing={2} color="gray.400">
+          <HStack px={3} py={2}>
+            <Icon as={FiHelpCircle} />
+            <Text fontSize="sm">Help center</Text>
+          </HStack>
+          <HStack px={3} py={2} cursor="pointer" _hover={{ color: "white" }} onClick={() => navigate("/new-assignments")}>
+            <Icon as={FiClipboard} />
+            <Text fontSize="sm">Review center</Text>
+          </HStack>
+        </VStack>
+      </Box>
     </Box>
   );
 }
@@ -190,10 +213,9 @@ function Topbar({
       px={{ base: 4, md: 6 }}
       height="20"
       alignItems="center"
-      bg="rgba(10,14,26,0.82)"
-      backdropFilter="blur(18px)"
+      bg="app.rail"
       borderBottomWidth="1px"
-      borderColor="whiteAlpha.100"
+      borderColor="whiteAlpha.300"
       justifyContent="space-between"
       position="sticky"
       top={0}
@@ -209,49 +231,59 @@ function Topbar({
       />
 
       <Box>
-        <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.18em" color="accent.300">
-          Tutor Workspace
+        <Text fontSize="xs" color="gray.300">
+          Tutor workspace
         </Text>
         <HStack spacing={3}>
-          <Text fontWeight="700">Courses, reviews, and publishing</Text>
-          <Badge bg="whiteAlpha.200" color="white">
+          <Text fontWeight="700" letterSpacing="-0.03em">Coursework</Text>
+          <Badge bg="app.railSurface" color="white">
             Tutor
           </Badge>
         </HStack>
       </Box>
 
-      <Menu>
-        <MenuButton>
-          <HStack spacing={3}>
-            <Avatar size="sm" name={`${tutor.firstName} ${tutor.lastName}`} src={tutor.profileUrl} />
-            <Box display={{ base: "none", md: "block" }}>
-              <Text fontSize="sm" fontWeight="600">
-                {tutor.firstName || "Tutor"}
-              </Text>
-            </Box>
-            <Icon as={FiChevronDown} color="gray.300" />
-          </HStack>
-        </MenuButton>
-        <MenuList>
-          <MenuItem onClick={() => navigate("/profile")}>Profile</MenuItem>
-          <MenuDivider />
-          <MenuItem
-            icon={<FiLogOut />}
-            onClick={async () => {
-              if (isDemo && onExitDemo) {
-                onExitDemo();
+      <InputGroup maxW={{ base: "220px", md: "400px" }} display={{ base: "none", md: "flex" }}>
+        <InputLeftElement pointerEvents="none">
+          <Icon as={FiSearch} color="gray.500" />
+        </InputLeftElement>
+        <Input placeholder="Search students, courses..." bg="app.railSurface" borderColor="whiteAlpha.300" color="white" _placeholder={{ color: "gray.300" }} />
+      </InputGroup>
+
+      <HStack spacing={3}>
+        <IconButton aria-label="notifications" icon={<FiBell />} variant="ghost" color="white" />
+        <Menu>
+          <MenuButton>
+            <HStack spacing={3}>
+              <Avatar size="sm" name={`${tutor.firstName} ${tutor.lastName}`} src={tutor.profileUrl} />
+              <Box display={{ base: "none", md: "block" }}>
+                <Text fontSize="sm" fontWeight="600">
+                  {tutor.firstName || "Tutor"}
+                </Text>
+              </Box>
+              <Icon as={FiChevronDown} color="gray.300" />
+            </HStack>
+          </MenuButton>
+          <MenuList>
+            <MenuItem onClick={() => navigate("/profile")}>Profile</MenuItem>
+            <MenuDivider />
+            <MenuItem
+              icon={<FiLogOut />}
+              onClick={async () => {
+                if (isDemo && onExitDemo) {
+                  onExitDemo();
+                  navigate("/");
+                  return;
+                }
+                dispatch(addUser({ id: "", role: "", token: "" }));
+                await signOutUser();
                 navigate("/");
-                return;
-              }
-              dispatch(addUser({ id: "", role: "", token: "" }));
-              await signOutUser();
-              navigate("/");
-            }}
-          >
-            {isDemo ? "Exit demo" : "Sign out"}
-          </MenuItem>
-        </MenuList>
-      </Menu>
+              }}
+            >
+              {isDemo ? "Exit demo" : "Sign out"}
+            </MenuItem>
+          </MenuList>
+        </Menu>
+      </HStack>
     </Flex>
   );
 }

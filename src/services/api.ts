@@ -1,7 +1,15 @@
 import axios from "axios";
 
+export const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL ||
+  process.env.REACT_APP_API_URL ||
+  "http://localhost:5002";
+
+export const UPLOADS_BASE_URL =
+  process.env.REACT_APP_UPLOADS_URL || API_BASE_URL;
+
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || "http://localhost:5002",
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 

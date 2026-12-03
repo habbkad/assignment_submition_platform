@@ -20,17 +20,16 @@ import {
   FiClipboard,
   FiCompass,
   FiClock,
-  FiZap,
 } from "react-icons/fi";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAppSelector, useStudent } from "../../hooks/hook";
 import { normalizeResourcesState } from "../../Redux/ResourcesSlice";
 import { deriveStudentHistory } from "../../utils/history";
 
-const MotionBox = motion(Box);
-
 const Home = () => {
+  const reviewSurface = useColorModeValue("accent.100", "accent.900");
+  const reviewLabel = useColorModeValue("accent.800", "accent.200");
+  const sectionLabel = useColorModeValue("brand.700", "brand.200");
   const navigate = useNavigate();
   const { user } = useAppSelector((state) => state.user);
   const { student } = useAppSelector((state) => state.student);
@@ -43,17 +42,12 @@ const Home = () => {
 
   useStudent(user.id);
 
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
-  const titleColor = useColorModeValue("gray.900", "white");
-  const muted = useColorModeValue("gray.600", "gray.300");
-
   const enrolledCourses = courses.filter((course) => subscriptions.includes(course.slug));
   const pendingAssignments = studentAssignments.filter((assignment) => !assignment.approved);
   const completedAssignments = studentAssignments.filter((assignment) => assignment.approved);
   const history = deriveStudentHistory(courses, subscriptions, studentAssignments);
   const activeCourse = enrolledCourses[0] || courses[0];
-  const latestAssignment = pendingAssignments[0] || studentAssignments[0];
+  const latestAssignment = pendingAssignments[0];
   const completion = enrolledCourses.length
     ? Math.round(
         (completedAssignments.length /
@@ -64,121 +58,113 @@ const Home = () => {
           100
       )
     : 0;
+  const historyItems = [
+    ...history.submittedAssignments.slice(0, 2),
+    ...history.missedAssignments.slice(0, 2),
+  ];
 
   return (
-    <MotionBox initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
-      <Stack spacing={6}>
-        <Box className="panel-surface" rounded="32px" p={{ base: 6, md: 8 }} shadow="2xl">
-          <Grid templateColumns={{ base: "1fr", xl: "1.15fr 0.85fr" }} gap={6} alignItems="center">
+    <Box>
+      <Stack spacing={{ base: 4, lg: 5 }}>
+        <Box className="panel-surface" rounded="md" p={{ base: 5, md: 7 }}>
+          <Grid templateColumns={{ base: "1fr", xl: "1.2fr 0.8fr" }} gap={{ base: 6, xl: 10 }} alignItems="center">
             <Box>
-              <Badge bg="accent.500" color="surface.900" mb={4} px={3} py={1}>
-                Student Dashboard
-              </Badge>
-              <Text fontSize={{ base: "3xl", md: "5xl" }} lineHeight="1" fontWeight="800" color={titleColor}>
-                Good to see you back, {student.firstName || "student"}.
+              <Text color={sectionLabel} fontSize="sm" fontWeight="600" mb={3}>
+                Your study desk
               </Text>
-              <Text mt={4} color={muted} maxW="2xl" fontSize={{ base: "md", md: "lg" }}>
-                Continue through your enrolled courses, keep module notes close, and move assignments from draft to reviewed without losing context.
+              <Text as="h1" fontSize={{ base: "3xl", md: "4xl" }} lineHeight="1.08" fontWeight="700" letterSpacing="-0.045em" color="app.text">
+                Good to see you, {student.firstName || "student"}.
+              </Text>
+              <Text mt={3} color="app.muted" maxW="2xl" fontSize={{ base: "md", md: "lg" }}>
+                Pick up a course or check on work waiting for tutor feedback.
               </Text>
               <HStack mt={6} spacing={3} flexWrap="wrap">
                 <Button onClick={() => navigate("/resources")} rightIcon={<FiArrowRight />}>
-                  Continue learning
+                  Browse courses
                 </Button>
                 <Button variant="outline" onClick={() => navigate("/submit-assignment")}>
-                  Submit assignment
+                  Submit work
                 </Button>
               </HStack>
             </Box>
 
             <Box
-              rounded="28px"
-              p={6}
-              bgGradient="linear(to-br, rgba(37,99,235,0.98), rgba(10,14,26,0.98))"
-              color="white"
-              border="1px solid"
-              borderColor="whiteAlpha.200"
+              rounded="md"
+              p={{ base: 5, md: 6 }}
+              bg="app.elevated"
+              borderLeft="3px solid"
+              borderColor="accent.500"
             >
-              <HStack justify="space-between" mb={4}>
-                <Badge bg="whiteAlpha.200" color="white">
-                  Next up
-                </Badge>
-                <Icon as={FiZap} color="accent.300" />
+              <HStack justify="space-between" mb={3}>
+                <Text fontSize="sm" fontWeight="600" color="app.muted">
+                  {latestAssignment ? "Awaiting tutor review" : "Your current course"}
+                </Text>
+                <Icon as={latestAssignment ? FiClock : FiBookOpen} color="brand.600" />
               </HStack>
-              <Text fontSize="2xl" fontWeight="800">
-                {activeCourse?.name || "Explore a course"}
+              <Text fontSize="xl" fontWeight="700" color="app.text">
+                {latestAssignment?.title || activeCourse?.name || "Choose a course"}
               </Text>
-              <Text mt={2} color="whiteAlpha.800">
-                {activeCourse?.description || "Subscribe to a course to unlock modules and assignments."}
+              <Text mt={2} color="app.muted">
+                {latestAssignment
+                  ? `${latestAssignment.topic || "Assignment"} · Week ${latestAssignment.week}`
+                  : activeCourse?.description || "Browse the catalog to find your next module."}
               </Text>
-              <Box mt={6}>
+              <Box mt={5}>
                 <HStack justify="space-between" mb={2}>
-                  <Text fontSize="sm" color="whiteAlpha.800">
-                    Overall progress
-                  </Text>
-                  <Text fontSize="sm" fontWeight="700">
-                    {completion}%
-                  </Text>
+                  <Text fontSize="sm" color="app.muted">Course completion</Text>
+                  <Text fontSize="sm" fontWeight="700" color="app.text">{completion}%</Text>
                 </HStack>
-                <Progress value={completion} colorScheme="cyan" rounded="full" size="sm" />
+                <Progress value={completion} colorScheme="green" bg="app.border" rounded="sm" size="sm" />
               </Box>
             </Box>
           </Grid>
         </Box>
 
-        <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} spacing={4}>
+        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={{ base: 2, md: 4 }}>
           <MetricCard label="Enrolled courses" value={enrolledCourses.length} icon={FiBookOpen} />
-          <MetricCard label="Modules available" value={enrolledCourses.reduce((sum, course) => sum + course.moduleCount, 0)} icon={FiCompass} />
-          <MetricCard label="Pending reviews" value={pendingAssignments.length} icon={FiClock} />
+          <MetricCard
+            label="Modules available"
+            value={enrolledCourses.reduce((sum, course) => sum + course.moduleCount, 0)}
+            icon={FiCompass}
+          />
+          <MetricCard label="Awaiting review" value={pendingAssignments.length} icon={FiClock} />
           <MetricCard label="Approved work" value={completedAssignments.length} icon={FiCheckCircle} />
         </SimpleGrid>
 
-        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
-          <MetricCard label="Assignments submitted" value={history.submittedAssignments.length} icon={FiClipboard} />
-          <MetricCard label="Assignments missed" value={history.missedAssignments.length} icon={FiClock} />
-          <MetricCard label="Courses taken" value={history.takenCourses.length} icon={FiBookOpen} />
-        </SimpleGrid>
-
-        <Grid templateColumns={{ base: "1fr", xl: "1.08fr 0.92fr" }} gap={6}>
-          <Box className="panel-surface" rounded="28px" p={6} shadow="xl">
-            <HStack justify="space-between" mb={5}>
+        <Grid templateColumns={{ base: "1fr", xl: "1.08fr 0.92fr" }} gap={{ base: 4, lg: 5 }} alignItems="start">
+          <Box className="panel-surface" rounded="md" p={{ base: 5, md: 6 }}>
+            <HStack justify="space-between" mb={4} align="start" flexWrap="wrap" gap={3}>
               <Box>
-                <Text fontSize="2xl" fontWeight="800" color={titleColor}>
-                  Continue by course
+                <Text as="h2" fontSize="2xl" fontWeight="700" letterSpacing="-0.035em" color="app.text">
+                  Your courses
                 </Text>
-                <Text color={muted}>Select a course to enter its module list and attached assignments.</Text>
+                <Text color="app.muted">Open a course to continue with its modules and assignments.</Text>
               </Box>
               <Button variant="outline" onClick={() => navigate("/resources")}>
-                Open catalog
+                Course catalog
               </Button>
             </HStack>
 
-            <VStack align="stretch" spacing={4}>
-              {enrolledCourses.map((course) => (
-                <Box
-                  key={course.slug}
-                  rounded="24px"
-                  p={5}
-                  bg={elevated}
-                  border="1px solid"
-                  borderColor={border}
-                >
-                  <HStack justify="space-between" align="start" mb={3}>
+            <VStack align="stretch" spacing={0}>
+              {enrolledCourses.length ? enrolledCourses.map((course) => (
+                <Box key={course.slug} py={4} borderTop="1px solid" borderColor="app.border">
+                  <HStack justify="space-between" align="start" mb={3} gap={3}>
                     <Box>
-                      <Badge bg={course.accentColor} color="white" mb={2}>
+                      <Badge bg="brand.100" color="brand.800" mb={2}>
                         {course.level || "Course"}
                       </Badge>
-                      <Text fontSize="xl" fontWeight="700" color={titleColor}>
+                      <Text fontSize="xl" fontWeight="700" color="app.text">
                         {course.name}
                       </Text>
                     </Box>
-                    <Text color={muted} fontSize="sm">
+                    <Text color="app.muted" fontSize="sm" flexShrink={0}>
                       {course.moduleCount} modules
                     </Text>
                   </HStack>
-                  <Text color={muted} mb={4}>
+                  <Text color="app.muted" mb={3}>
                     {course.description}
                   </Text>
-                  <HStack justify="space-between" color={muted} fontSize="sm" mb={4}>
+                  <HStack justify="space-between" color="app.muted" fontSize="sm" mb={3} flexWrap="wrap" gap={2}>
                     <Text>Weeks {course.weeks.join(", ")}</Text>
                     <Text>{course.stack || "Learning track"}</Text>
                   </HStack>
@@ -191,57 +177,62 @@ const Home = () => {
                     View modules
                   </Button>
                 </Box>
-              ))}
+              )) : (
+                <Text py={5} color="app.muted">No courses yet. Browse the catalog to find a place to start.</Text>
+              )}
             </VStack>
           </Box>
 
-          <VStack align="stretch" spacing={6}>
+          <VStack align="stretch" spacing={4}>
             <Box
-              rounded="28px"
-              p={6}
-              bg="rgba(10,14,26,0.96)"
-              color="white"
-              border="1px solid"
-              borderColor="whiteAlpha.200"
-              shadow="xl"
+              rounded="md"
+              p={{ base: 5, md: 6 }}
+              bg={reviewSurface}
+              color="app.text"
+              borderLeft="3px solid"
+              borderColor="accent.500"
             >
-              <Badge bg="whiteAlpha.200" color="white" mb={3}>
-                Due soon
-              </Badge>
-              <Text fontSize="2xl" fontWeight="800">
-                {latestAssignment?.title || "No pending submissions"}
+              <Text fontSize="sm" fontWeight="600" color={reviewLabel} mb={2}>
+                Review queue
               </Text>
-              <Text mt={2} color="whiteAlpha.800">
+              <Text fontSize="xl" fontWeight="700" color="app.text">
+                {latestAssignment?.title || "Nothing waiting for review"}
+              </Text>
+              <Text mt={2} color="app.muted">
                 {latestAssignment
-                  ? `${latestAssignment.topic || "Assignment"} • Week ${latestAssignment.week}`
-                  : "You are clear for now. Explore a course to find the next module task."}
+                  ? "Your tutor has your latest submission. Check back here for feedback."
+                  : "When you submit work, its review status will appear here."}
               </Text>
-              <Button mt={5} onClick={() => navigate("/assignments")}>
-                View all assignments
+              <Button mt={4} variant="outline" onClick={() => navigate("/assignments")}>
+                View submissions
               </Button>
             </Box>
 
-            <Box className="panel-surface" rounded="28px" p={6} shadow="xl">
-              <HStack justify="space-between" mb={5}>
+            <Box className="panel-surface" rounded="md" p={{ base: 5, md: 6 }}>
+              <HStack justify="space-between" mb={3}>
                 <Box>
-                  <Text fontSize="xl" fontWeight="800" color={titleColor}>
+                  <Text as="h2" fontSize="xl" fontWeight="700" letterSpacing="-0.025em" color="app.text">
                     Recent submissions
                   </Text>
-                  <Text color={muted}>The latest work and review status across your modules.</Text>
+                  <Text color="app.muted">The latest work and review status across your modules.</Text>
                 </Box>
-                <Icon as={FiClipboard} color="accent.500" />
+                <Icon as={FiClipboard} color="brand.600" />
               </HStack>
 
-              <VStack align="stretch" spacing={3}>
-                {studentAssignments.slice(0, 4).map((assignment) => (
-                  <Box key={assignment._id} rounded="22px" p={4} bg={elevated} border="1px solid" borderColor={border}>
-                    <HStack justify="space-between" align="start">
+              <VStack align="stretch" spacing={0}>
+                {studentAssignments.length ? studentAssignments.slice(0, 4).map((assignment, index) => (
+                  <Box
+                    key={assignment._id}
+                    py={3}
+                    borderTop={index === 0 ? "1px solid" : "0"}
+                    borderBottom="1px solid"
+                    borderColor="app.border"
+                  >
+                    <HStack justify="space-between" align="start" gap={3}>
                       <Box>
-                        <Text fontWeight="700" color={titleColor}>
-                          {assignment.title}
-                        </Text>
-                        <Text color={muted} fontSize="sm">
-                          {assignment.topic} • Week {assignment.week}
+                        <Text fontWeight="600" color="app.text">{assignment.title}</Text>
+                        <Text color="app.muted" fontSize="sm">
+                          {assignment.topic} · Week {assignment.week}
                         </Text>
                       </Box>
                       <Badge colorScheme={assignment.approved ? "green" : "orange"}>
@@ -249,47 +240,57 @@ const Home = () => {
                       </Badge>
                     </HStack>
                   </Box>
-                ))}
+                )) : (
+                  <Text py={4} color="app.muted">
+                    Your submissions will appear here after you send in your first assignment.
+                  </Text>
+                )}
               </VStack>
             </Box>
 
-            <Box className="panel-surface" rounded="28px" p={6} shadow="xl">
-              <HStack justify="space-between" mb={5}>
+            <Box className="panel-surface" rounded="md" p={{ base: 5, md: 6 }}>
+              <HStack justify="space-between" mb={3} flexWrap="wrap" gap={3}>
                 <Box>
-                  <Text fontSize="xl" fontWeight="800" color={titleColor}>
-                    History snapshot
+                  <Text as="h2" fontSize="xl" fontWeight="700" letterSpacing="-0.025em" color="app.text">
+                    Study history
                   </Text>
-                  <Text color={muted}>Recent submitted and missed assignment history across your courses.</Text>
+                  <Text color="app.muted">Recent submitted and missed work from your courses.</Text>
                 </Box>
                 <Button variant="outline" onClick={() => navigate("/profile")}>
-                  Open full history
+                  Full history
                 </Button>
               </HStack>
 
-              <VStack align="stretch" spacing={3}>
-                {[...history.submittedAssignments.slice(0, 2), ...history.missedAssignments.slice(0, 2)].map((item) => (
-                  <Box key={item.key} rounded="22px" p={4} bg={elevated} border="1px solid" borderColor={border}>
-                    <HStack justify="space-between" align="start">
+              <VStack align="stretch" spacing={0}>
+                {historyItems.length ? historyItems.map((item, index) => (
+                  <Box
+                    key={item.key}
+                    py={3}
+                    borderTop={index === 0 ? "1px solid" : "0"}
+                    borderBottom="1px solid"
+                    borderColor="app.border"
+                  >
+                    <HStack justify="space-between" align="start" gap={3}>
                       <Box>
-                        <Text fontWeight="700" color={titleColor}>
-                          {item.title}
-                        </Text>
-                        <Text color={muted} fontSize="sm">
-                          {item.topic} • Week {item.week}
+                        <Text fontWeight="600" color="app.text">{item.title}</Text>
+                        <Text color="app.muted" fontSize="sm">
+                          {item.topic} · Week {item.week}
                         </Text>
                       </Box>
-                      <Badge colorScheme={item.status === "reviewed" ? "green" : item.status === "submitted" ? "blue" : "red"}>
+                      <Badge colorScheme={item.status === "reviewed" ? "green" : item.status === "submitted" ? "blue" : "orange"}>
                         {item.status === "reviewed" ? "Reviewed" : item.status === "submitted" ? "Submitted" : "Missed"}
                       </Badge>
                     </HStack>
                   </Box>
-                ))}
+                )) : (
+                  <Text py={4} color="app.muted">Course and submission history will build as you work.</Text>
+                )}
               </VStack>
             </Box>
           </VStack>
         </Grid>
       </Stack>
-    </MotionBox>
+    </Box>
   );
 };
 
@@ -300,25 +301,19 @@ const MetricCard = ({
 }: {
   label: string;
   value: number;
-  icon: any;
-}) => {
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const titleColor = useColorModeValue("gray.900", "white");
-  const muted = useColorModeValue("gray.600", "gray.300");
-
-  return (
-    <Box bg={surface} rounded="24px" p={5} shadow="xl" border="1px solid" borderColor="app.border">
-      <HStack justify="space-between" mb={4}>
-        <Text color={muted} fontWeight="600">
-          {label}
-        </Text>
-        <Icon as={icon} color="accent.500" />
-      </HStack>
-      <Text fontSize="3xl" fontWeight="800" color={titleColor}>
-        {value}
+  icon: React.ElementType;
+}) => (
+  <Box bg="app.surface" borderTop="2px solid" borderColor="brand.500" px={{ base: 3, md: 4 }} py={4}>
+    <HStack justify="space-between" mb={3} align="start">
+      <Text color="app.muted" fontWeight="500" fontSize={{ base: "xs", md: "sm" }}>
+        {label}
       </Text>
-    </Box>
-  );
-};
+      <Icon as={icon} color="brand.600" />
+    </HStack>
+    <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700" color="app.text">
+      {value}
+    </Text>
+  </Box>
+);
 
 export default Home;

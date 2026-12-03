@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../Redux/Store";
 import { addStudent, addTutor } from "../Redux/StudentSlice";
@@ -120,11 +120,19 @@ export const useStudentAssignments = (id: string) => {
 export const useAssignmentDetails = (id: string | undefined) => {
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
+  const [loading, setLoading] = useState(Boolean(id && token));
 
   useEffect(() => {
-    if (!id || !token) return;
+    let active = true;
+    if (!id || !token) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
 
     const getAssignment = async () => {
+      setLoading(true);
       try {
         const { data } = await api.get(`${assignmentURL}/single/${id}`, {
           headers: buildAuthHeaders(token),
@@ -132,11 +140,18 @@ export const useAssignmentDetails = (id: string | undefined) => {
         dispatch(addAssignmentDetails(data.assignment));
       } catch (err) {
         console.log(err);
+      } finally {
+        if (active) setLoading(false);
       }
     };
 
     getAssignment();
+    return () => {
+      active = false;
+    };
   }, [dispatch, id, token]);
+
+  return loading;
 };
 
 export const useUnapprovedAssignments = () => {

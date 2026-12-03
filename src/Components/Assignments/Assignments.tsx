@@ -31,9 +31,9 @@ const Assignments = () => {
   const { studentAssignments } = useAppSelector((state) => state.assignments);
   const rawResources = useAppSelector((state) => state.resources);
   const { courses, subscriptions } = normalizeResourcesState(rawResources);
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
 
@@ -50,7 +50,7 @@ const Assignments = () => {
         mb={6}
       >
         <Box>
-          <Badge colorScheme="blue" mb={3} px={3} py={1} rounded="full">
+          <Badge colorScheme="brand" mb={3} px={3} py={1} rounded="full">
             Learning Progress
           </Badge>
           <Text fontSize={{ base: "2xl", md: "4xl" }} fontWeight="700" color={titleColor}>
@@ -72,22 +72,22 @@ const Assignments = () => {
       </Flex>
 
       <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={6}>
-        <Stat bg={surface} p={5} rounded="3xl" shadow="lg" border="1px solid" borderColor={border}>
+        <Stat bg={surface} p={5} rounded="md" shadow="sm" border="1px solid" borderColor={border}>
           <StatLabel>Total submissions</StatLabel>
           <StatNumber>{studentAssignments.length}</StatNumber>
         </Stat>
-        <Stat bg={surface} p={5} rounded="3xl" shadow="lg" border="1px solid" borderColor={border}>
+        <Stat bg={surface} p={5} rounded="md" shadow="sm" border="1px solid" borderColor={border}>
           <StatLabel>Approved</StatLabel>
           <StatNumber>{studentAssignments.filter((item) => item.approved).length}</StatNumber>
         </Stat>
-        <Stat bg={surface} p={5} rounded="3xl" shadow="lg" border="1px solid" borderColor={border}>
+        <Stat bg={surface} p={5} rounded="md" shadow="sm" border="1px solid" borderColor={border}>
           <StatLabel>Pending</StatLabel>
           <StatNumber>{studentAssignments.filter((item) => !item.approved).length}</StatNumber>
         </Stat>
       </SimpleGrid>
 
       <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6} mb={6}>
-        <Box bg={surface} rounded="3xl" shadow="xl" border="1px solid" borderColor={border} p={6}>
+        <Box bg={surface} rounded="md" shadow="sm" border="1px solid" borderColor={border} p={6}>
           <HStack justify="space-between" mb={5}>
             <Box>
               <Text fontSize="xl" fontWeight="700" color={titleColor}>
@@ -102,7 +102,7 @@ const Assignments = () => {
 
           {history.submittedAssignments.length ? (
             history.submittedAssignments.slice(0, 5).map((item) => (
-              <Box key={item.key} bg={elevated} rounded="2xl" p={4} border="1px solid" borderColor={border} mb={3}>
+              <Box key={item.key} bg={elevated} rounded="sm" p={4} border="1px solid" borderColor={border} mb={3}>
                 <HStack justify="space-between" mb={1}>
                   <Text fontWeight="700" color={titleColor}>
                     {item.title}
@@ -121,7 +121,7 @@ const Assignments = () => {
           )}
         </Box>
 
-        <Box bg={surface} rounded="3xl" shadow="xl" border="1px solid" borderColor={border} p={6}>
+        <Box bg={surface} rounded="md" shadow="sm" border="1px solid" borderColor={border} p={6}>
           <HStack justify="space-between" mb={5}>
             <Box>
               <Text fontSize="xl" fontWeight="700" color={titleColor}>
@@ -136,7 +136,7 @@ const Assignments = () => {
 
           {history.missedAssignments.length ? (
             history.missedAssignments.slice(0, 5).map((item) => (
-              <Box key={item.key} bg={elevated} rounded="2xl" p={4} border="1px solid" borderColor={border} mb={3}>
+              <Box key={item.key} bg={elevated} rounded="sm" p={4} border="1px solid" borderColor={border} mb={3}>
                 <HStack justify="space-between" mb={1}>
                   <Text fontWeight="700" color={titleColor}>
                     {item.title}
@@ -154,7 +154,7 @@ const Assignments = () => {
         </Box>
       </SimpleGrid>
 
-      <Box bg={surface} rounded="3xl" shadow="xl" overflow="hidden" border="1px solid" borderColor={border}>
+      <Box bg={surface} rounded="md" shadow="sm" overflow="hidden" border="1px solid" borderColor={border}>
         <TableContainer>
           <Table variant="simple">
             <Thead bg={elevated}>

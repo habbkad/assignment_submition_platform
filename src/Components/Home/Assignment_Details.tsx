@@ -27,10 +27,10 @@ function AssignmentDetails() {
 
   return (
     <VStack align="stretch" spacing={6}>
-      <Box bg="white" rounded="3xl" p={{ base: 6, md: 8 }} shadow="xl">
+      <Box bg="app.surface" rounded="md" p={{ base: 6, md: 8 }} shadow="sm">
         <HStack justify="space-between" align="start" mb={6} flexWrap="wrap">
           <Box>
-            <Badge colorScheme="teal" mb={3} px={3} py={1} rounded="full">
+            <Badge colorScheme="brand" mb={3} px={3} py={1} rounded="full">
               Progress overview
             </Badge>
             <Text fontSize={{ base: "2xl", md: "4xl" }} fontWeight="700">
@@ -40,38 +40,38 @@ function AssignmentDetails() {
               Your dashboard combines status tracking, the latest tutor signals, and quick access to recent work.
             </Text>
           </Box>
-          <Button rightIcon={<FiArrowRight />} colorScheme="teal" onClick={() => navigate("/submit-assignment")}>
+          <Button rightIcon={<FiArrowRight />} colorScheme="brand" onClick={() => navigate("/submit-assignment")}>
             Submit new work
           </Button>
         </HStack>
 
-        <Box rounded="2xl" bg="gray.50" p={5}>
+        <Box rounded="sm" bg="app.elevated" p={5}>
           <HStack justify="space-between" mb={3}>
             <Text fontWeight="600">Course completion</Text>
             <Text color="teal.600" fontWeight="700">
               {progressPercent}%
             </Text>
           </HStack>
-          <Progress value={progressPercent} colorScheme="teal" rounded="full" size="lg" />
+          <Progress value={progressPercent} colorScheme="brand" rounded="full" size="lg" />
         </Box>
       </Box>
 
       <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} gap={4}>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>Total submissions</StatLabel>
           <StatNumber>{submittedCount}</StatNumber>
         </Stat>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>Approved</StatLabel>
           <StatNumber>{approvedCount}</StatNumber>
         </Stat>
-        <Stat bg="white" p={5} rounded="3xl" shadow="xl">
+        <Stat bg="app.surface" p={5} rounded="md" shadow="sm">
           <StatLabel>Pending review</StatLabel>
           <StatNumber>{pendingCount}</StatNumber>
         </Stat>
       </Grid>
 
-      <Box bg="white" rounded="3xl" p={6} shadow="xl">
+      <Box bg="app.surface" rounded="md" p={6} shadow="sm">
         <HStack justify="space-between" mb={5}>
           <Box>
             <Text fontSize="xl" fontWeight="700">
@@ -84,7 +84,7 @@ function AssignmentDetails() {
 
         <VStack align="stretch" spacing={4}>
           {studentAssignments.map((assignment) => (
-            <Box key={assignment._id} rounded="2xl" bg="gray.50" p={5}>
+            <Box key={assignment._id} rounded="sm" bg="app.elevated" p={5}>
               <HStack justify="space-between" align="start" flexWrap="wrap">
                 <Box>
                   <Text fontWeight="700">{assignment.title}</Text>

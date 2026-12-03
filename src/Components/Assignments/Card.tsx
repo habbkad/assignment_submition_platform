@@ -16,8 +16,8 @@ interface Props {
 }
 
 export default function Card(props: Props) {
-  const bgCard = useColorModeValue("rgba(255, 255, 255, 0.85)", "rgba(26, 32, 44, 0.85)");
-  const borderColor = useColorModeValue("gray.200", "gray.600");
+  const bgCard = useColorModeValue("app.surface", "app.surface");
+  const borderColor = useColorModeValue("app.border", "app.border");
   
   return (
     <motion.div
@@ -28,7 +28,6 @@ export default function Card(props: Props) {
         maxW={"300px"}
         w={"full"}
         bg={bgCard}
-        backdropFilter="blur(12px)"
         border="1px solid"
         borderColor={borderColor}
         boxShadow={"md"}
@@ -41,7 +40,7 @@ export default function Card(props: Props) {
       >
         <Box
           h={"50px"}
-          bgGradient="linear(to-r, blue.400, purple.500)"
+          bg="brand.600"
           mt={-6}
           mx={-6}
           mb={6}
@@ -53,7 +52,7 @@ export default function Card(props: Props) {
           <Icon as={FiFileText} color="white" boxSize={6} />
         </Box>
         <Stack spacing={3}>
-          <Badge colorScheme="blue" w="fit-content" rounded="md" px={2} py={0.5}>
+          <Badge colorScheme="brand" w="fit-content" rounded="md" px={2} py={0.5}>
             Assignment
           </Badge>
           <Heading

@@ -35,8 +35,8 @@ const Home = () => {
   useTutor(user.id);
   useUnapprovedAssignments();
 
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
 
@@ -46,7 +46,7 @@ const Home = () => {
 
   return (
     <VStack align="stretch" spacing={6}>
-      <Box className="panel-surface" rounded="32px" p={{ base: 6, md: 8 }} shadow="2xl">
+      <Box className="panel-surface" rounded="md" p={{ base: 6, md: 8 }} shadow="sm">
         <Grid templateColumns={{ base: "1fr", xl: "1.15fr 0.85fr" }} gap={6}>
           <Box>
             <Badge bg="accent.500" color="surface.900" mb={4} px={3} py={1}>
@@ -69,9 +69,9 @@ const Home = () => {
           </Box>
 
           <Box
-            rounded="28px"
+            rounded="md"
             p={6}
-            bgGradient="linear(to-br, rgba(0,201,177,0.92), rgba(17,24,39,0.98))"
+            bg="app.rail"
             color="white"
             border="1px solid"
             borderColor="whiteAlpha.200"
@@ -100,7 +100,7 @@ const Home = () => {
       </SimpleGrid>
 
       <Grid templateColumns={{ base: "1fr", xl: "1.05fr 0.95fr" }} gap={6}>
-        <Box className="panel-surface" rounded="28px" p={6} shadow="xl">
+        <Box className="panel-surface" rounded="md" p={6} shadow="sm">
           <HStack justify="space-between" mb={5}>
             <Box>
               <Text fontSize="2xl" fontWeight="800" color={titleColor}>
@@ -115,7 +115,7 @@ const Home = () => {
 
           <VStack spacing={4} align="stretch">
             {unapprovedAssignments.slice(0, 5).map((assignment: any) => (
-              <Box key={assignment._id} rounded="24px" p={5} bg={elevated} border="1px solid" borderColor={border}>
+              <Box key={assignment._id} rounded="md" p={5} bg={elevated} border="1px solid" borderColor={border}>
                 <HStack justify="space-between" align="start" mb={3}>
                   <Box>
                     <Text fontWeight="700" color={titleColor}>
@@ -143,13 +143,13 @@ const Home = () => {
 
         <VStack align="stretch" spacing={6}>
           <Box
-            rounded="28px"
+            rounded="md"
             p={6}
-            bg="rgba(10,14,26,0.96)"
+            bg="app.rail"
             color="white"
             border="1px solid"
             borderColor="whiteAlpha.200"
-            shadow="xl"
+            shadow="sm"
           >
             <Badge bg="whiteAlpha.200" color="white" mb={3}>
               AI workflow
@@ -165,7 +165,7 @@ const Home = () => {
             </Button>
           </Box>
 
-          <Box className="panel-surface" rounded="28px" p={6} shadow="xl">
+          <Box className="panel-surface" rounded="md" p={6} shadow="sm">
             <HStack justify="space-between" mb={5}>
               <Box>
                 <Text fontSize="xl" fontWeight="800" color={titleColor}>
@@ -208,12 +208,12 @@ const MetricCard = ({
   value: number;
   icon: any;
 }) => {
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
   const titleColor = useColorModeValue("gray.900", "white");
   const muted = useColorModeValue("gray.600", "gray.300");
 
   return (
-    <Box bg={surface} rounded="24px" p={5} shadow="xl" border="1px solid" borderColor="app.border">
+    <Box bg={surface} rounded="md" p={5} shadow="sm" border="1px solid" borderColor="app.border">
       <HStack justify="space-between" mb={4}>
         <Text color={muted} fontWeight="600">
           {label}

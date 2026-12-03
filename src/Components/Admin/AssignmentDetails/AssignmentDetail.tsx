@@ -43,9 +43,9 @@ import {
   useAssignmentDetails,
 } from "../../../hooks/hook";
 import { toExternalUrl } from "../../../utils/links";
+import { UPLOADS_BASE_URL } from "../../../services/api";
 
 const MotionBox = motion(Box);
-const assetBaseUrl = process.env.REACT_APP_API_URL || "http://localhost:5002";
 
 const AssignmentDetail = () => {
   const { id } = useParams();
@@ -53,18 +53,23 @@ const AssignmentDetail = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.user.user);
-  const { assignmentDetails } = useAppSelector((state) => state.assignments);
+  const { assignmentDetails, unapprovedAssignments } = useAppSelector((state) => state.assignments);
   const feedbackDraft = useAppSelector((state) => state.ai.feedbackDraft);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [draftLoading, setDraftLoading] = useState(false);
-  const surface = useColorModeValue("rgba(255,255,255,0.94)", "rgba(18,24,40,0.88)");
-  const elevated = useColorModeValue("rgba(240,244,255,0.9)", "rgba(26,34,53,0.88)");
-  const border = useColorModeValue("rgba(212,220,240,0.9)", "rgba(30,42,62,0.9)");
+  const surface = useColorModeValue("#fbfcfb", "#1b3036");
+  const elevated = useColorModeValue("#f1f5f4", "#244047");
+  const border = useColorModeValue("#cbd8d6", "#345057");
   const muted = useColorModeValue("gray.600", "gray.300");
   const titleColor = useColorModeValue("gray.900", "white");
 
-  useAssignmentDetails(id);
+  const loadingDetails = useAssignmentDetails(id);
+
+  const detail: any =
+    assignmentDetails?._id === id
+      ? assignmentDetails
+      : unapprovedAssignments.find((assignment) => assignment._id === id);
 
   const handleGenerateDraft = async () => {
     if (!id || !token) return;
@@ -86,13 +91,13 @@ const AssignmentDetail = () => {
   };
 
   const handleAction = async (approved: boolean) => {
-    if (!token || !assignmentDetails?._id) return;
+    if (!token || !detail?._id) return;
 
     setSaving(true);
     try {
       await approveAssignment(
         {
-          ...assignmentDetails,
+          ...detail,
           approved,
           feedback: comment,
         },
@@ -110,12 +115,21 @@ const AssignmentDetail = () => {
     }
   };
 
-  if (!assignmentDetails?._id) {
-    return <Box p={8}>Loading assignment details...</Box>;
+  if (!detail?._id) {
+    return (
+      <Box p={8}>
+        <Text mb={4}>{loadingDetails ? "Loading assignment details..." : "Assignment not found."}</Text>
+        {!loadingDetails && (
+          <Button leftIcon={<FiArrowLeft />} variant="outline" onClick={() => navigate("/new-assignments")}>
+            Back to review queue
+          </Button>
+        )}
+      </Box>
+    );
   }
 
-  const aiSignals = feedbackDraft?.signals || assignmentDetails.aiSignals;
-  const rubric = feedbackDraft?.rubric || assignmentDetails.rubricScores || [];
+  const aiSignals = feedbackDraft?.signals || detail.aiSignals;
+  const rubric = feedbackDraft?.rubric || detail.rubricScores || [];
 
   return (
     <Box minH="100vh">
@@ -131,17 +145,17 @@ const AssignmentDetail = () => {
 
         <Grid templateColumns={{ base: "1fr", xl: "0.95fr 1.05fr" }} gap={6}>
           <VStack align="stretch" spacing={6}>
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <HStack justify="space-between" mb={5}>
                 <Box>
-                  <Badge colorScheme={assignmentDetails.approved ? "green" : "orange"} mb={3}>
-                    {assignmentDetails.approved ? "Approved" : "Pending review"}
+                  <Badge colorScheme={detail.approved ? "green" : "orange"} mb={3}>
+                    {detail.approved ? "Approved" : "Pending review"}
                   </Badge>
                   <Text fontSize="3xl" fontWeight="700" color={titleColor}>
-                    {assignmentDetails.title}
+                    {detail.title}
                   </Text>
                   <Text mt={2} color={muted}>
-                    {assignmentDetails.topic} • Week {assignmentDetails.week}
+                    {detail.topic} • Week {detail.week}
                   </Text>
                 </Box>
                 <Button
@@ -155,21 +169,21 @@ const AssignmentDetail = () => {
               </HStack>
 
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-                <Stat bg={elevated} p={4} rounded="2xl">
+                <Stat bg={elevated} p={4} rounded="sm">
                   <StatLabel>Index</StatLabel>
-                  <StatNumber fontSize="lg">{assignmentDetails.indexNumber}</StatNumber>
+                  <StatNumber fontSize="lg">{detail.indexNumber}</StatNumber>
                 </Stat>
-                <Stat bg={elevated} p={4} rounded="2xl">
+                <Stat bg={elevated} p={4} rounded="sm">
                   <StatLabel>Gen</StatLabel>
-                  <StatNumber fontSize="lg">{assignmentDetails.gen}</StatNumber>
+                  <StatNumber fontSize="lg">{detail.gen}</StatNumber>
                 </Stat>
-                <Stat bg={elevated} p={4} rounded="2xl">
+                <Stat bg={elevated} p={4} rounded="sm">
                   <StatLabel>Repository</StatLabel>
-                  <StatNumber fontSize="lg">{assignmentDetails.github_link ? "Attached" : "Missing"}</StatNumber>
+                  <StatNumber fontSize="lg">{detail.github_link ? "Attached" : "Missing"}</StatNumber>
                 </Stat>
-                <Stat bg={elevated} p={4} rounded="2xl">
+                <Stat bg={elevated} p={4} rounded="sm">
                   <StatLabel>Demo</StatLabel>
-                  <StatNumber fontSize="lg">{assignmentDetails.demo_link ? "Attached" : "Missing"}</StatNumber>
+                  <StatNumber fontSize="lg">{detail.demo_link ? "Attached" : "Missing"}</StatNumber>
                 </Stat>
               </SimpleGrid>
 
@@ -179,7 +193,7 @@ const AssignmentDetail = () => {
                 <Text fontWeight="700">Project links</Text>
                 <HStack spacing={4} flexWrap="wrap">
                   <Link
-                    href={toExternalUrl(assignmentDetails.github_link)}
+                    href={toExternalUrl(detail.github_link)}
                     isExternal
                     _hover={{ textDecoration: "none" }}
                   >
@@ -187,9 +201,9 @@ const AssignmentDetail = () => {
                       Open repository
                     </Button>
                   </Link>
-                  {assignmentDetails.demo_link && (
+                  {detail.demo_link && (
                     <Link
-                      href={toExternalUrl(assignmentDetails.demo_link)}
+                      href={toExternalUrl(detail.demo_link)}
                       isExternal
                       _hover={{ textDecoration: "none" }}
                     >
@@ -202,27 +216,27 @@ const AssignmentDetail = () => {
               </VStack>
             </Box>
 
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <Text fontSize="xl" fontWeight="700" mb={4}>
                 AI review signals
               </Text>
               {aiSignals ? (
                 <SimpleGrid columns={{ base: 2, md: 3 }} spacing={4}>
-                  <Stat bg={elevated} p={4} rounded="2xl">
+                  <Stat bg={elevated} p={4} rounded="sm">
                     <StatLabel>Completeness</StatLabel>
                     <StatNumber>{aiSignals.completeness}</StatNumber>
                   </Stat>
-                  <Stat bg={elevated} p={4} rounded="2xl">
+                  <Stat bg={elevated} p={4} rounded="sm">
                     <StatLabel>Clarity</StatLabel>
                     <StatNumber>{aiSignals.clarity}</StatNumber>
                   </Stat>
-                  <Stat bg={elevated} p={4} rounded="2xl">
+                  <Stat bg={elevated} p={4} rounded="sm">
                     <StatLabel>Review confidence</StatLabel>
                     <StatNumber>{aiSignals.rubricConfidence}</StatNumber>
                   </Stat>
                 </SimpleGrid>
               ) : (
-                <Alert status="info" rounded="2xl">
+                <Alert status="info" rounded="sm">
                   <AlertIcon />
                   <AlertDescription>Generate an AI draft to surface readiness and rubric signals.</AlertDescription>
                 </Alert>
@@ -248,7 +262,7 @@ const AssignmentDetail = () => {
                   </Text>
                   <VStack spacing={3} align="stretch">
                     {rubric.map((item: any) => (
-                      <Box key={item.criterion} bg={elevated} p={4} rounded="2xl">
+                      <Box key={item.criterion} bg={elevated} p={4} rounded="sm">
                         <HStack justify="space-between" mb={1}>
                           <Text fontWeight="600">{item.criterion}</Text>
                           <Badge colorScheme="orange">{item.score}/5</Badge>
@@ -263,11 +277,11 @@ const AssignmentDetail = () => {
           </VStack>
 
           <VStack align="stretch" spacing={6}>
-            <Box bg={surface} rounded="3xl" p={4} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={4} shadow="sm" border="1px solid" borderColor={border}>
               <Image
-                src={`${assetBaseUrl}/assignments/uploads/${assignmentDetails.pdfUrl}`}
+                src={`${UPLOADS_BASE_URL}/assignments/uploads/${detail.pdfUrl}`}
                 alt="Assignment preview"
-                rounded="2xl"
+                rounded="sm"
                 fallbackSrc="https://via.placeholder.com/640x420?text=No+Snapshot"
                 maxH="420px"
                 objectFit="contain"
@@ -275,7 +289,7 @@ const AssignmentDetail = () => {
               />
             </Box>
 
-            <Box bg={surface} rounded="3xl" p={6} shadow="xl" border="1px solid" borderColor={border}>
+            <Box bg={surface} rounded="md" p={6} shadow="sm" border="1px solid" borderColor={border}>
               <HStack justify="space-between" mb={4}>
                 <Box>
                   <Text fontSize="xl" fontWeight="700">
@@ -289,7 +303,7 @@ const AssignmentDetail = () => {
               </HStack>
 
               {feedbackDraft?.summary ? (
-                <Alert status="success" rounded="2xl" mb={4}>
+                <Alert status="success" rounded="sm" mb={4}>
                   <AlertIcon />
                   <AlertDescription>{feedbackDraft.summary}</AlertDescription>
                 </Alert>

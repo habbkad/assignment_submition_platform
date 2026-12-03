@@ -6,11 +6,11 @@ function UserProfile() {
   const { student } = useAppSelector((state) => state.student);
 
   return (
-    <Box bg="white" rounded="3xl" p={6} shadow="xl">
+    <Box bg="app.surface" rounded="md" p={6} shadow="sm">
       <HStack align="start" spacing={4}>
         <Avatar size="xl" name={`${student.firstName} ${student.lastName}`} src={student.profileUrl} />
         <VStack align="start" spacing={2}>
-          <Badge colorScheme="teal" px={3} py={1} rounded="full">
+          <Badge colorScheme="brand" px={3} py={1} rounded="full">
             Student profile
           </Badge>
           <Text fontSize="2xl" fontWeight="700" lineHeight="1.1">
